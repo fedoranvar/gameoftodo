@@ -55,7 +55,7 @@ func (r *Registry) Register(p Plugin) error {
 		return fmt.Errorf("duplicate plugin %q", m.ID)
 	}
 	for name, callback := range p.Events {
-		if name != TaskCompleted || callback == nil || !slices.Contains(m.Permissions, name) {
+		if !knownEvent(name) || callback == nil || !slices.Contains(m.Permissions, name) {
 			return fmt.Errorf("invalid event %q in %s", name, m.ID)
 		}
 	}
@@ -266,6 +266,12 @@ func (r *Registry) SetEnabled(ctx context.Context, id string, on bool) error {
 	if _, err := tx.ExecContext(ctx, `UPDATE gameoftodo_extensions SET enabled=?,error=? WHERE plugin=?`, target, message, id); err != nil {
 		return err
 	}
+	if target {
+		if _, err := tx.ExecContext(ctx, `UPDATE gameoftodo_extension_deliveries SET attempts=0,next_attempt=0
+			WHERE plugin=? AND delivered=0 AND next_attempt IS NULL`, id); err != nil {
+			return err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return err
 	}
@@ -279,7 +285,13 @@ func (r *Registry) SetEnabled(ctx context.Context, id string, on bool) error {
 }
 
 func (r *Registry) List(ctx context.Context) ([]Status, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT plugin,enabled,error FROM gameoftodo_extensions`)
+	rows, err := r.db.QueryContext(ctx, `SELECT p.plugin,p.enabled,CASE
+		WHEN p.error != '' THEN p.error
+		WHEN EXISTS (SELECT 1 FROM gameoftodo_extension_deliveries d
+			WHERE d.plugin=p.plugin AND d.delivered=0 AND d.next_attempt IS NULL) THEN 'Event handler failed (retry limit reached)'
+		WHEN EXISTS (SELECT 1 FROM gameoftodo_extension_deliveries d
+			WHERE d.plugin=p.plugin AND d.delivered=0 AND d.attempts>0) THEN 'Event handler failed'
+		ELSE '' END FROM gameoftodo_extensions p`)
 	if err != nil {
 		return nil, err
 	}

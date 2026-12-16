@@ -2,7 +2,6 @@ package extensions
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -82,60 +81,4 @@ func (r *Registry) Call(ctx context.Context, user, surface, id, name string, raw
 		return nil, err
 	}
 	return result, nil
-}
-
-// Deliver can be used only from the core transaction. The savepoint contains
-// both the receipt and the callback's data writes. Ordering follows that
-// transaction's event order and the tenant's SQLite writer.
-func (r *Registry) Deliver(ctx context.Context, tx *sql.Tx, event Event) {
-	if r == nil || r.stopped.Load() || event.ID == "" || event.Actor == "" {
-		return
-	}
-	for _, p := range r.order {
-		handler := p.plugin.Events[event.Type]
-		if handler == nil {
-			continue
-		}
-		enabled, err := isEnabled(ctx, tx, p.ID)
-		if err != nil {
-			r.log.Error("extension event state unavailable", "plugin", p.ID, "err", err)
-			continue
-		}
-		if enabled {
-			r.deliver(ctx, tx, p.ID, event, handler)
-		}
-	}
-}
-
-func (r *Registry) deliver(ctx context.Context, tx *sql.Tx, id string, event Event, run func(context.Context, Data, Event) error) {
-	if _, err := tx.ExecContext(ctx, `SAVEPOINT gameoftodo_extension_event`); err != nil {
-		r.log.Error("extension event savepoint failed", "plugin", id, "err", err)
-		return
-	}
-	err := protect(func() error {
-		result, err := tx.ExecContext(ctx, `INSERT INTO gameoftodo_extension_receipts(plugin,user_id,event_id) VALUES(?,?,?) ON CONFLICT DO NOTHING`, id, event.Actor, event.ID)
-		if err != nil {
-			return err
-		}
-		n, err := result.RowsAffected()
-		if err != nil || n == 0 {
-			return err
-		}
-		return run(ctx, Data{tx: tx, plugin: id, user: event.Actor, write: true}, event)
-	})
-	if err != nil {
-		r.log.Error("extension event failed", "plugin", id, "err", err)
-		if _, rollbackErr := tx.ExecContext(ctx, `ROLLBACK TO gameoftodo_extension_event`); rollbackErr != nil {
-			r.log.Error("extension event rollback failed", "plugin", id, "err", rollbackErr)
-		}
-	}
-	if _, releaseErr := tx.ExecContext(ctx, `RELEASE gameoftodo_extension_event`); releaseErr != nil {
-		r.log.Error("extension event release failed", "plugin", id, "err", releaseErr)
-		return
-	}
-	if err != nil {
-		if _, statusErr := tx.ExecContext(ctx, `UPDATE gameoftodo_extensions SET error='Event handler failed' WHERE plugin=?`, id); statusErr != nil {
-			r.log.Error("extension event status failed", "plugin", id, "err", statusErr)
-		}
-	}
 }

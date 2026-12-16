@@ -7,6 +7,7 @@ package importer
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -26,6 +27,18 @@ import (
 
 // Device is the op device id of every imported field.
 const Device = "import"
+
+type writeContextKey struct{}
+
+// withWriteContext marks an import write for transactional observers.
+func withWriteContext(ctx context.Context) context.Context {
+	return context.WithValue(ctx, writeContextKey{}, true)
+}
+
+// IsWrite reports whether the write came from the built-in importer.
+func IsWrite(ctx context.Context) bool {
+	return ctx.Value(writeContextKey{}) == true
+}
 
 // Limits keep a small host responsive. The file size limit is configured
 // (OPENTODO_IMPORT_MAX_MB) and enforced by the HTTP layer.

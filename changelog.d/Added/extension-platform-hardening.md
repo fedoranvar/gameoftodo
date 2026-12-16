@@ -1,0 +1,1 @@
+Self-hosted GameOfTodo extensions recover failed event deliveries after a server restart. The SDK also exposes task lifecycle, recurrence and habit transitions while preserving the original Demo completion counter.

@@ -369,9 +369,19 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-default` | Native screens on by default | Planned |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
+## GameOfTodo fork
+
+| Change | What | Status |
+| --- | --- | --- |
+| `extension-platform-hardening` | Durable built-in extension deliveries and task, occurrence and habit transitions | Shipped |
+
 <!-- roadmap:end -->
 
 ## GameOfTodo plugin roadmap
+
+### Extension Platform Hardening
+
+Stage 2 adds durable event delivery, task and habit transitions, and recovery after a failed subscriber. The built-in Demo Plugin verifies the original completion contract. See the [Plugin SDK](PLUGIN_SDK.md).
 
 ### GameOfTodo Plugin
 
@@ -383,7 +393,7 @@ Use OpenTodo's tasks, habits, projects and goals as the underlying planner. [Rem
 - Progress, regression, recovery, negative habits and grace periods
 - Configurable game rules and a journal of game changes
 
-Define event coverage, ordering and reversal before awarding persistent progression. Specify how to handle historic data, late offline writes and plugin save restoration.
+Define the plugin projection, its starting snapshot and reconciliation before awarding persistent progression. Specify how historic data, calendar periods, late offline writes and plugin save restoration affect the results.
 
 ### DOM Protocol Plugin
 

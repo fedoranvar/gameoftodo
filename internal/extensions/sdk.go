@@ -16,12 +16,20 @@ const (
 	SDKMajor        = 1
 	AppMajor        = 1
 
-	TaskCompleted = "task.completed"
-	RESTRead      = "rest.read"
-	RESTWrite     = "rest.write"
-	MCPTool       = "mcp.tool"
-	MCPResource   = "mcp.resource"
-	MCPPrompt     = "mcp.prompt"
+	TaskCompleted         = "task.completed"
+	TaskCreated           = "task.created"
+	TaskDeleted           = "task.deleted"
+	TaskRestored          = "task.restored"
+	TaskCompletionChanged = "task.completion_changed"
+	TaskRecurrenceChanged = "task.recurrence_changed"
+	HabitCheckinChanged   = "habit.checkin_changed"
+	HabitTallyChanged     = "habit.tally_changed"
+	HabitTargetChanged    = "habit.target_changed"
+	RESTRead              = "rest.read"
+	RESTWrite             = "rest.write"
+	MCPTool               = "mcp.tool"
+	MCPResource           = "mcp.resource"
+	MCPPrompt             = "mcp.prompt"
 )
 
 var (
@@ -53,12 +61,28 @@ type Status struct {
 	Error      string `json:"error,omitempty"`
 }
 
+// Event is the server-observed transition as captured at the winning commit.
+// ID identifies the event within Actor and Type. OperationID identifies the source op.
 type Event struct {
-	ID       string
-	Type     string
-	Actor    string
-	EntityID string
-	ScopeID  string
+	ID                  string
+	Type                string
+	Actor               string
+	EntityID            string
+	ScopeID             string
+	Field               string          `json:",omitempty"`
+	Skipped             bool            `json:",omitempty"`
+	OperationID         string          `json:",omitempty"`
+	EntityType          string          `json:",omitempty"`
+	SeriesID            string          `json:",omitempty"`
+	Recurrence          string          `json:",omitempty"`
+	OccurrenceDate      string          `json:",omitempty"`
+	Origin              string          `json:",omitempty"`
+	ObservedAt          int64           `json:",omitempty"` // server Unix milliseconds
+	HabitState          string          `json:",omitempty"`
+	PreviousCompletedAt json.RawMessage `json:",omitempty"`
+	CompletedAt         json.RawMessage `json:",omitempty"`
+	Before              json.RawMessage `json:",omitempty"`
+	After               json.RawMessage `json:",omitempty"`
 }
 
 type Handler func(context.Context, Data, map[string]json.RawMessage) (any, error)

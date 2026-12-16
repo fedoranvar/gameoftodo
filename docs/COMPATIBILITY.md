@@ -35,4 +35,8 @@ Run the matrix after `make build` with Playwright available and `OPENTODO_REFERE
 
 The matrix covers Chromium PWA combinations. Android, iOS, other browsers, Obsidian and browser capture packages have no GameOfTodo UI compatibility claim. The upstream Obsidian and browser capture unit suites can run independently. Hosted multi-tenant and public demo deployments stay in base mode.
 
-Stage 1 has one server-observed event, `task.completed`. Historic imports and recurrence record creation do not count as that transition. Plugin state uses the server database and full server backups. There is no client-side extension replica. MCP notifications use authenticated SSE on protocol 2025-11-25 and clients on older revisions may re-list.
+Stage 2 preserves the SDK v1 completion classifier, its receipts and the Demo Plugin's stored counter and preference. Additive event subscriptions and the retry queue are server-side. Original clients continue to upload the same ops and use their usual merge rules. MCP notifications use authenticated SSE on protocol 2025-11-25 and clients on older revisions may re-list.
+
+The Stage 2 checks cover winning and losing sync writes, duplicate uploads, recurring occurrence completion and reopening, and the pause and resume of retries. The tenant restart test reopens the same disposable database and runs the normal retry job against a real Demo Plugin failure. Backup restoration preserves existing Demo settings, state and completion receipts.
+
+The validation host is Linux. Android ADB reported no device or emulator, and the Android SDK and Java toolchain were unavailable. iOS requires Xcode and an Apple simulator. Native device checks were unavailable for Stage 2.

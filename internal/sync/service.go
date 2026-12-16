@@ -26,7 +26,7 @@ type Service struct {
 	rdb          *sql.DB
 	now          func() time.Time
 	observer     Observer
-	beforeCommit func(context.Context, *sql.Tx, []Change)
+	beforeCommit func(context.Context, *sql.Tx, []Change) error
 	notifier     *Notifier
 	// sinks receive assignment events after commit (task-assignment design D4).
 	sinks notify.Multi
@@ -159,7 +159,10 @@ type Observer func(ctx context.Context, changes []Change)
 func (s *Service) SetObserver(o Observer) { s.observer = o }
 
 // SetBeforeCommit installs a local transactional observer during service wiring.
-func (s *Service) SetBeforeCommit(f func(context.Context, *sql.Tx, []Change)) { s.beforeCommit = f }
+// An observer storage error aborts the transaction.
+func (s *Service) SetBeforeCommit(f func(context.Context, *sql.Tx, []Change) error) {
+	s.beforeCommit = f
+}
 
 // SetAttachmentLimit installs the per-file attachment size limit in bytes, read
 // per batch (owner settings can change it without a restart); nil or 0 means

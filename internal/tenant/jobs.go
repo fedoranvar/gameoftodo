@@ -71,10 +71,19 @@ func (t *Tenant) buildJobs() []jobs.Job {
 		list = append(list, jobs.Job{Name: jobs.Email, Run: p.Tick, Retry: p.Interval(),
 			Next: func(context.Context) (time.Time, bool, error) { return p.Next(), true, nil }})
 	}
+	if t.Extensions != nil {
+		list = append(list, jobs.Job{Name: jobs.ExtensionEvents, Next: t.Extensions.NextEventAttempt, Run: t.retryExtensionEvents, Check: 2 * time.Second, Retry: time.Second})
+	}
 	if t.Demo != nil {
 		list = append(list, jobs.Job{Name: jobs.Demo, Next: t.Demo.NextDue, Run: t.Demo.RunDue})
 	}
 	return list
+}
+
+func (t *Tenant) retryExtensionEvents(ctx context.Context) {
+	if err := t.Extensions.RetryEvents(ctx, t.now()); err != nil && ctx.Err() == nil {
+		t.log.Error("extension event retry", "err", err)
+	}
 }
 
 func (t *Tenant) writeLimits(ctx context.Context) {

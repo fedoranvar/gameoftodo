@@ -341,7 +341,9 @@ func (b *applyBatch) finish(guard WriteGuard) (ApplyResult, error) {
 	}
 	changes := b.tracker.changes()
 	if s.beforeCommit != nil && len(changes) > 0 {
-		s.beforeCommit(ctx, tx, changes)
+		if err := s.beforeCommit(ctx, tx, changes); err != nil {
+			return res, err
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return res, err

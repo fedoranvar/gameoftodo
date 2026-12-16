@@ -34,6 +34,9 @@ const (
 	DavPush      = "davpush"      // pushes to subscribed calendar apps (caldav-push)
 )
 
+// ExtensionEvents processes GameOfTodo built-in extension deliveries.
+const ExtensionEvents = "extension-events"
+
 // Timing defaults (design D2).
 const (
 	// CheckEvery is how long a job's next due time is trusted: a runner asks

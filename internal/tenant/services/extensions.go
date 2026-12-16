@@ -3,14 +3,14 @@ package services
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/extensions"
 	"github.com/OpenTodoApp/opentodo/internal/extensions/demo"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
-	"github.com/OpenTodoApp/opentodo/internal/webhook"
 )
 
-func (s *Set) wireExtensions(ctx context.Context, db *sql.DB) {
+func (s *Set) wireExtensions(ctx context.Context, db *sql.DB, now func() time.Time) {
 	if s.Cfg.Demo || s.Hosted != nil {
 		return
 	}
@@ -23,14 +23,10 @@ func (s *Set) wireExtensions(ctx context.Context, db *sql.DB) {
 		return
 	}
 	s.Extensions = registry
-	s.Sync.SetBeforeCommit(func(ctx context.Context, tx *sql.Tx, changes []opsync.Change) {
-		for _, change := range changes {
-			if change.Entity == "task" && webhook.EventFor(change) == extensions.TaskCompleted {
-				registry.Deliver(ctx, tx, extensions.Event{
-					ID: change.Fields["completed_at"].OpID, Type: extensions.TaskCompleted,
-					Actor: change.UserID, EntityID: change.EntityID, ScopeID: change.ScopeID,
-				})
-			}
-		}
+	if now == nil {
+		now = time.Now
+	}
+	s.Sync.SetBeforeCommit(func(ctx context.Context, tx *sql.Tx, changes []opsync.Change) error {
+		return registry.DeliverChanges(ctx, tx, changes, now().UnixMilli())
 	})
 }

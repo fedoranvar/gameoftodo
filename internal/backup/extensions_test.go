@@ -33,12 +33,18 @@ func TestRestoreArchiveWithExtensions(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer tx.Rollback()
-		registry.Deliver(ctx, tx, extensions.Event{ID: id, Actor: user, Type: extensions.TaskCompleted})
+		if err := registry.Deliver(ctx, tx, extensions.Event{ID: id, Actor: user, Type: extensions.TaskCompleted}); err != nil {
+			t.Fatal(err)
+		}
 		if err := tx.Commit(); err != nil {
 			t.Fatal(err)
 		}
 	}
 	delivery(registry, "original-event")
+	// Stage 1 archives have only the receipt, with no row in the outbox.
+	if _, err := e.db.Exec(`DROP TABLE gameoftodo_extension_deliveries`); err != nil {
+		t.Fatal(err)
+	}
 	if err := registry.SetEnabled(ctx, "demo", false); err != nil {
 		t.Fatal(err)
 	}

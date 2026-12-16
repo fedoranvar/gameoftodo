@@ -223,7 +223,7 @@ func TestJobListMatchesTheConfiguration(t *testing.T) {
 		return out
 	}
 	got := names(openJobsTenant(t, t.TempDir()))
-	for _, n := range []string{jobs.Reminders, jobs.Backup, jobs.Webhooks, jobs.Calendars, jobs.Issues, jobs.Digest, jobs.Rules, jobs.Housekeeping, jobs.Compaction, jobs.Checkpoint} {
+	for _, n := range []string{jobs.Reminders, jobs.Backup, jobs.Webhooks, jobs.Calendars, jobs.Issues, jobs.Digest, jobs.Rules, jobs.Housekeeping, jobs.Compaction, jobs.Checkpoint, jobs.ExtensionEvents} {
 		if !got[n] {
 			t.Errorf("job %q missing: %v", n, got)
 		}
@@ -239,7 +239,7 @@ func TestJobListMatchesTheConfiguration(t *testing.T) {
 	}
 	defer demo.Close()
 	got = names(demo)
-	for _, n := range []string{jobs.Backup, jobs.Webhooks, jobs.Calendars, jobs.Issues, jobs.Digest, jobs.Rules, jobs.Reminders} {
+	for _, n := range []string{jobs.Backup, jobs.Webhooks, jobs.Calendars, jobs.Issues, jobs.Digest, jobs.Rules, jobs.Reminders, jobs.ExtensionEvents} {
 		if got[n] {
 			t.Errorf("demo instance has job %q", n)
 		}

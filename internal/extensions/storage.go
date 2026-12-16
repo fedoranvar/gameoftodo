@@ -27,6 +27,23 @@ CREATE TABLE IF NOT EXISTS gameoftodo_extension_receipts (
     event_id TEXT NOT NULL,
     PRIMARY KEY (plugin, user_id, event_id)
 );
+CREATE TABLE IF NOT EXISTS gameoftodo_extension_deliveries (
+    seq INTEGER PRIMARY KEY,
+    plugin TEXT NOT NULL REFERENCES gameoftodo_extensions(plugin),
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    stream TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_attempt INTEGER,
+    delivered INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (plugin, user_id, event_type, event_id)
+);
+CREATE INDEX IF NOT EXISTS gameoftodo_extension_stream
+    ON gameoftodo_extension_deliveries(plugin,user_id,stream,seq) WHERE delivered=0;
+CREATE INDEX IF NOT EXISTS gameoftodo_extension_retry
+    ON gameoftodo_extension_deliveries(plugin,next_attempt,seq) WHERE delivered=0;
 `
 
 // Data operates within the current callback's transaction and user namespace.

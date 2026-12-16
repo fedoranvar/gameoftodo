@@ -2,7 +2,9 @@ package httpapi
 
 import (
 	"bufio"
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"reflect"
@@ -140,4 +142,71 @@ func TestExtensionsHTTPAndMCP(t *testing.T) {
 	push("reopen-again", ts+4, nil)
 	push("completion-3", ts+5, ts+5)
 	completed(1)
+}
+
+func TestDemoExtensionRecurringAndConcurrentSync(t *testing.T) {
+	e := ownerEnv(t)
+	e.now.Freeze(time.Date(2026, 10, 12, 12, 0, 0, 0, time.Local))
+	resp, out := e.do("PUT", "/api/v1/extensions/demo/state", map[string]bool{"enabled": true})
+	e.mustStatus(resp, 200, out)
+	series := e.newTask(map[string]any{"title": "Weekly report", "due": map[string]any{"date": "2026-10-12"}, "recurrence": "every week"})
+	resp, out = e.do("POST", "/api/v1/tasks/"+series+"/occurrences/2026-10-19/complete", nil)
+	e.mustStatus(resp, 200, out)
+	record := out["id"].(string)
+	count := func(want float64) {
+		t.Helper()
+		resp, out := e.do("GET", "/api/v1/extensions/demo/methods/stats", nil)
+		e.mustStatus(resp, 200, out)
+		if out["completed"] != want {
+			t.Fatalf("Demo count = %v, want %v", out, want)
+		}
+	}
+	// The v1 classifier treats initial occurrence materialization as creation.
+	count(0)
+	ts := e.sync.ServerTS() + 1
+	op := func(id, device string, stamp int64, value any) map[string]any {
+		return map[string]any{"id": id, "entity": "task", "entityId": record,
+			"field": "completed_at", "ts": stamp, "device": device, "value": value}
+	}
+	resp, out = e.do("POST", "/api/v1/sync", map[string]any{"device": "phone", "cursor": 0,
+		"ops": []any{op("undo-record", "phone", ts, nil)}})
+	e.mustStatus(resp, 200, out)
+	count(0)
+	// Two devices complete the same open record. Even if both values win in
+	// sequence, only one is a null-to-value transition.
+	results := make(chan error, 2)
+	for i, device := range []string{"phone", "tablet"} {
+		go func() {
+			stamp := ts + int64(i) + 1
+			body, err := json.Marshal(map[string]any{"device": device, "cursor": 0,
+				"ops": []any{op("complete-"+device, device, stamp, stamp)}})
+			if err != nil {
+				results <- err
+				return
+			}
+			resp, err := e.client.Post(e.srv.URL+"/api/v1/sync", "application/json", bytes.NewReader(body))
+			if err != nil {
+				results <- err
+				return
+			}
+			defer resp.Body.Close()
+			var out struct{ Applied int }
+			err = json.NewDecoder(resp.Body).Decode(&out)
+			if err == nil && (resp.StatusCode != 200 || out.Applied != 1) {
+				err = fmt.Errorf("status %d, applied %d", resp.StatusCode, out.Applied)
+			}
+			results <- err
+		}()
+	}
+	for range 2 {
+		if err := <-results; err != nil {
+			t.Fatalf("concurrent sync: %v", err)
+		}
+	}
+	count(1)
+	resp, out = e.do("GET", "/api/v1/tasks/"+record, nil)
+	e.mustStatus(resp, 200, out)
+	if out["completed_at"] != float64(ts+2) || out["occurrence_date"] != "2026-10-19" {
+		t.Fatalf("converged occurrence = %v", out)
+	}
 }

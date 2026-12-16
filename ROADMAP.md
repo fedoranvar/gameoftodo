@@ -420,6 +420,12 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | `native-default` | Native screens on by default | |
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | |
 
+### GameOfTodo fork
+
+| Change | What | Issues |
+| --- | --- | --- |
+| `extension-platform-hardening` | Durable built-in extension deliveries and task, occurrence and habit transitions | |
+
 ## Future ideas
 
 Not commitments. Each would start as an OpenSpec change.

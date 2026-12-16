@@ -89,7 +89,9 @@ func TestLifecycleMigrationAndEventIsolation(t *testing.T) {
 		}
 		defer tx.Rollback()
 		for _, id := range ids {
-			registry.Deliver(ctx, tx, extensions.Event{ID: id, Actor: "u", Type: extensions.TaskCompleted})
+			if err := registry.Deliver(ctx, tx, extensions.Event{ID: id, Actor: "u", Type: extensions.TaskCompleted}); err != nil {
+				t.Fatal(err)
+			}
 		}
 		if err := tx.Commit(); err != nil {
 			t.Fatal(err)

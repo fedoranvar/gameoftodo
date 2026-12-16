@@ -11,7 +11,7 @@ order: 91
 
 <picture><source srcset="images/extensions-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/extensions-light.webp" alt="The Extensions settings with Demo Plugin enabled and links to open its page and settings."></picture>
 
-On a self-hosted GameOfTodo server, open **Settings → Extensions**. The list shows each extension's description, version, compatibility, state and errors. The owner can turn extensions on or off for the server. An enabled extension can offer its own page and settings.
+On a self-hosted GameOfTodo server, open **Settings → Extensions**. The list shows each extension's description, version, compatibility, state and errors. The owner can turn extensions on or off for the server. An extension that reaches its event retry limit keeps its pending work. After correcting the cause, turn the extension off and back on to retry it. An enabled extension can offer its own page and settings.
 
 **Demo Plugin** starts disabled. Turn it on and open its page to see how many task completions this account has recorded since activation. The Demo Plugin settings let each person pause their own counter. Turning off the extension preserves the counter and preference. Completing a task offline affects the counter when its completion reaches the server. If you reopen a task and complete it again, it can count as a new completion.
 

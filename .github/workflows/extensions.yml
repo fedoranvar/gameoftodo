@@ -38,7 +38,8 @@ jobs:
       - name: Extension registry, migrations, REST and MCP contracts
         run: |
           go test ./internal/extensions/... ./internal/mcp
-          go test ./internal/httpapi -run 'ExtensionsHTTP|Test(Mcp|ErrorCodesFixture|OpenAPI|EveryRouteDeclaresAPolicy|DemoDenyListMatchesPolicy|EveryRouteIsInTheAPIDoc|V1SurfaceIsAdditive|RoundTripExportImportExport)'
+          go test ./internal/tenant -run 'Test(DemoExtensionRecoversAfterTenantRestart|ExtensionQueueFailureRollsBackCoreWrite|JobListMatchesTheConfiguration)'
+          go test ./internal/httpapi -run 'ExtensionsHTTP|DemoExtensionRecurringAndConcurrentSync|Test(Mcp|ErrorCodesFixture|OpenAPI|EveryRouteDeclaresAPolicy|DemoDenyListMatchesPolicy|EveryRouteIsInTheAPIDoc|V1SurfaceIsAdditive|RoundTripExportImportExport)'
           go test ./internal/backup -run 'TestRestore(UnencryptedArchive|ArchiveWithExtensions)'
       - name: Upstream sync client contracts
         run: npm run test:contract
