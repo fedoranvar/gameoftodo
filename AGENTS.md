@@ -1,3 +1,7 @@
+# Working on GameOfTodo
+
+Use the pinned Nix shell and test against a disposable database. See [the upstream workflow](docs/UPSTREAM.md) and [project memory](MEMORY.md). Keep fork changes additive and preserve OpenTodo API and sync contracts.
+
 # Working on OpenTodo
 
 Self-hosted, local-first task manager: Go server + SQLite, React PWA embedded in the binary, field-level op-log sync. AGPL-3.0. Each rule in full, every package and the conventions: `docs/contributing/packages.md`. The human guide: `CONTRIBUTING.md` and `docs/contributing/`.

@@ -1,3 +1,5 @@
+> **GameOfTodo** is a fork of OpenTodo. See the [NixOS development setup and upstream baseline](docs/UPSTREAM.md) and [compatibility checks](docs/COMPATIBILITY.md).
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/png/lockup-on-dark-852x192.png">

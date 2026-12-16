@@ -244,3 +244,11 @@ The UI never talks to the server for task data. Views subscribe to IndexedDB wit
 ## Specs
 
 Behaviour is specified in `openspec/specs/<capability>/spec.md` (live) and proposed in `openspec/changes/`; shipped changes are archived under `openspec/changes/archive/`. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## GameOfTodo fork baseline
+
+The fork keeps OpenTodo's server, embedded PWA, native shells, CLI, browser capture extension and Obsidian client. The browser extension and Obsidian plugin are API clients. OpenTodo exposes integrations through REST, sync, webhooks, CalDAV and MCP. Its Go server and React app are compiled together.
+
+The existing `sync.Observer` sees coalesced field changes after commit. Lost writes, duplicate op IDs and same-value restamps produce no change notification. The REST, sync and MCP write paths share the op-log service. The original task completion field is `completed_at`. Habits use their own check-in records; objective and goal events need their own semantics.
+
+`internal/httpapi/mcp.go` owns `/mcp`, bearer authentication, origin checks, OAuth and per-request authorization. `internal/mcp` owns JSON-RPC, tools, resources and prompts. Its tool registry is shared with the in-app assistant. The upstream HTTP transport uses JSON responses and POST requests, with no server-initiated stream.
