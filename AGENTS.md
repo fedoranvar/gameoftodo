@@ -30,3 +30,7 @@ Make it as good as Linear's website or Apple Notes: simple purpose, simple archi
 ## GameOfTodo extension changes
 
 Keep built-in plugins in their own packages and declare permissions in their manifests. Keep extension state out of upstream entities and the sync protocol. Use the existing HTTP policies and MCP dispatcher. Capture extension events in the source transaction and keep callback effects scoped to the SDK transaction. Preserve SDK v1 event identity and receipts when adding event kinds. Run the tests named in [the compatibility guide](docs/COMPATIBILITY.md) when changing event semantics, storage migrations, or MCP catalogs. The [SDK](docs/PLUGIN_SDK.md) and [roadmap](docs/roadmap.md#gameoftodo-plugin-roadmap) describe the implemented contracts and planned plugins.
+
+## GameOfTodo design
+
+Use the [Penpot design workflow](docs/GAMEOFTODO_DESIGN.md) for GameOfTodo interface work. Approved Penpot boards define presentation. Code defines current behavior. Audit the running app with disposable data, preserve DOM Design's demo files, and obtain approval for the visual direction and behavior decisions before implementation.
