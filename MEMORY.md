@@ -1,9 +1,32 @@
 # GameOfTodo project memory
 
-The GitHub repository `fedoranvar/gameoftodo` is a fork of `OpenTodoApp/OpenTodo`. `origin/main` and `upstream/main` started at `f4fdc756022d5c4507646212560a5a81ebee82f8` (`v1.22.0-13-gf4fdc7560`). AGPL-3.0 and upstream attribution are retained.
+## Foundation
 
-The upstream Go/SQLite server serves the embedded React PWA. The PWA uses Dexie/IndexedDB and a field-level last-writer-wins op log. Native shells host web views for non-native screens. The CLI, browser capture extension and Obsidian integration are separate API clients. The server already has a post-commit sync observer and one MCP transport on `/mcp`. See [architecture](docs/architecture.md).
+`fedoranvar/gameoftodo` is a GitHub fork of `OpenTodoApp/OpenTodo`. The reference is `f4fdc756022d5c4507646212560a5a81ebee82f8` (`v1.22.0-13-gf4fdc7560`). Its web package reports `1.22.1`. The Go module, license (AGPL-3.0) and Git history retain upstream identity and attribution. Fetching `upstream/main` works.
 
-Baseline checks use temporary databases and CLI config files. See [development and upstream](docs/UPSTREAM.md).
+The server is Go with SQLite. The embedded React PWA uses Dexie/IndexedDB and a field-level last-writer-wins op log. Native shells host web views for non-native screens. The CLI, browser capture extension and Obsidian integration are separate API clients. The existing MCP transport is on `/mcp`, with bearer authentication and OAuth. OpenTodo’s agent tool registry also serves the in-app assistant.
 
-Stage 0 built the PWA, server and CLI with Node 24.22.3 and Go 1.27.5. The Nix shell resolved those tool versions and GNU Make 4.4.1 on x86_64-linux. The upstream CLI smoke passed on a free loopback port, including setup, task creation and completion, vault and export. The browser capture extension and Obsidian unit suites passed. The full upstream suites and browser runs continue from the preserved baseline binaries and source.
+The locked x86_64-linux Nix shell builds with official Node 24.22.3, npm 11.19.1 and Go 1.27.5. Official Node’s bundled zlib reproduces upstream’s compressed theme vectors. The aarch64-linux shell is pinned but was not run. All runtime checks use disposable accounts, databases and CLI config files.
+
+## Extension platform
+
+A self-hosted tenant registers trusted built-in Go plugins. The V1 registry reads embedded JSON manifests, verifies application and SDK majors, checks dependencies and permissions, and persists owner-controlled enablement. The PWA uses the optional auth status capability and extension catalog. Its Settings manager mounts extension pages and preferences and the task UI has action and block slots.
+
+The single V1 event is `task.completed`, derived from a net winning OpenTodo field transition. It keys off the final winning operation ID and batch actor. Plugin writes and receipts share a savepoint in the core transaction. Disabled subscriptions skip delivery. An error rolls back the subscriber’s writes, preserves the core task transaction and is reported in Settings.
+
+Extension tables are namespaced in the same SQLite database and use independent plugin migration versions. The existing server backup includes them. Device sync and portable task import/export retain the OpenTodo schemas. Plugin state is server-authoritative.
+
+The existing MCP server appends permitted, enabled tool, resource and prompt contributions. Modern eligible clients can subscribe to list-change hints over authenticated SSE. Older clients can re-list. The Demo Plugin is disabled by default and exposes the per-account counter, personal counting preference and `gameoftodo.demo.stats`.
+
+## Verification
+
+- OpenTodo baseline passed the CLI smoke, ten upstream Chromium E2E scripts, 11 client contract tests, 1,013 HTTP test cases split into six groups, and the original Go package tests outside HTTP. The official Node run passed the web unit suite with 13,260 passed and 9 skipped. Obsidian and the browser capture extension passed their original unit suites.
+- GameOfTodo passed the four PWA/server pairs in [the compatibility matrix](docs/COMPATIBILITY.md), including upgrade of an original database. The extension manager was exercised at 390 and 1280 pixels in light and dark. The CLI smoke, all ten upstream Chromium E2E scripts and all 11 sync client contracts passed.
+- The extension and HTTP suites cover duplicate delivery, losing writes, re-enable with data, dependencies, migration success and rollback, failure isolation, account access, export/import, the upstream API surface, and MCP contract and catalog changes. A full backup restoration verifies the disabled flag, plugin state and receipt.
+- The GameOfTodo web unit run passed 13,262 tests and skipped four. Four route, guide and catalog checks found fixtures that needed the new extension surfaces. All 76 tests in the four affected suites passed after the fixes. Both versions passed all 28 web performance tests when run with one worker. The production web bundle measured 359.5 KB for the entry and 633.2 KB for its static closure, within the upstream gzip limits.
+- The full GameOfTodo HTTP suite was run in six groups. The API guide, additive contract fixture and demo authorization checks that detected new surfaces were updated and passed on rerun.
+- The pinned workflow adds registry, lifecycle, migration, MCP, REST, backup and browser compatibility gates alongside upstream CI. Repository, formatter, documentation, OpenSpec and translation checks passed after updating their fixtures and package map. Separate native-device runs were outside this verification.
+
+## Next iteration
+
+Define repeat-task and habit event semantics before calculating progression. Specify replay after plugin handler errors and how to reconcile server-authoritative state across installations. Decide whether MCP clients need resumable list notifications. See the [roadmap](docs/roadmap.md#gameoftodo-plugin-roadmap) for GameOfTodo, DOM Protocol and Custom MCP.

@@ -7,6 +7,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/config"
+	"github.com/OpenTodoApp/opentodo/internal/extensions"
 )
 
 // Health, sign-in, sign-out, the current user and API tokens.
@@ -73,6 +74,9 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 	from := setupFrom(r)
 	out["setupCodeRequired"] = count == 0 && s.auth.SetupCodeNeeded(from)
 	out["setupCodeForHost"] = count == 0 && from.UnverifiedHost && s.auth.SetupCodeOnlyForHosts()
+	if s.set.Extensions != nil {
+		out["extensionContractVersion"] = extensions.ContractVersion
+	}
 	if s.hosted {
 		// A hosted tenant (multi-tenant-host D4): the app hides the operator's panels.
 		out["hosted"] = true

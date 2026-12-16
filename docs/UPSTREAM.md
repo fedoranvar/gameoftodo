@@ -9,7 +9,7 @@ order: 90
 ---
 # GameOfTodo and OpenTodo upstream
 
-The fork starts at OpenTodo `main` commit `f4fdc756022d5c4507646212560a5a81ebee82f8` (`v1.22.0-13-gf4fdc7560`; web package `1.22.1`). The Go module, license and Git history retain OpenTodo's identity and authorship.
+The fork starts at OpenTodo `main` commit `f4fdc756022d5c4507646212560a5a81ebee82f8` (`v1.22.0-13-gf4fdc7560`). The upstream web package reports `1.22.1`. The Go module, license and Git history retain OpenTodo's identity and authorship.
 
 ## Development on NixOS
 
@@ -32,4 +32,4 @@ git switch -c update/opentodo
 git merge --no-ff upstream/main
 ```
 
-Review changes to the sync, HTTP and MCP handlers, migrations and client routing before resolving conflicts. Run the upstream checks and re-run the compatibility scenarios in [COMPATIBILITY.md](COMPATIBILITY.md) against the new baseline. Review the fork delta with `git diff upstream/main...HEAD` before merging the update into the fork's main branch.
+Review changes to the sync, HTTP and MCP handlers, migrations and client routing before resolving conflicts. Run the upstream checks and re-run the compatibility scenarios in [COMPATIBILITY.md](COMPATIBILITY.md) against the new baseline. Review the fork delta with `git diff upstream/main...HEAD` before merging the update into the fork's main branch. Update the reference revision in the extension CI workflow after recording the new baseline.

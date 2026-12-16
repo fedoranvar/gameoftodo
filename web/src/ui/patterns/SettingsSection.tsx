@@ -75,6 +75,8 @@ export interface SettingsSectionProps {
   description?: ReactNode
   /** Heading level: h2 under the section page's single h1 (default), h3 when nested. */
   level?: 2 | 3
+  /** Keep a distinct heading for a card even when it is the only one on the page. */
+  keepHeading?: boolean
   id?: string
   /** A stable heading id (kept from the earlier layout for links and tests); generated when absent. */
   headingId?: string
@@ -84,11 +86,11 @@ export interface SettingsSectionProps {
   children: ReactNode
 }
 
-export function SettingsSection({ title, description, level = 2, id, headingId: fixedId, learnMore, testId, children }: SettingsSectionProps) {
+export function SettingsSection({ title, description, level = 2, keepHeading, id, headingId: fixedId, learnMore, testId, children }: SettingsSectionProps) {
   const generated = useId()
   const headingId = fixedId ?? generated
   const ctx = useContext(PageCtx)
-  const top = level === 2 && !!ctx
+  const top = level === 2 && !!ctx && !keepHeading
   if (top) ctx!.details.set(generated, { title, description, learnMore })
   const register = ctx?.register
   useLayoutEffect(() => (top && register ? register(generated, title) : undefined), [top, register, generated, title])

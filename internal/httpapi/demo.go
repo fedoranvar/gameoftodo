@@ -241,6 +241,7 @@ var demoRules = []demoRule{
 	{"CalDAV", false, prefix("/.well-known/caldav")},
 	{"CalDAV", false, prefix("/principals")},
 	{"AI assistants (MCP)", false, prefix("/mcp")},
+	{"Extensions", false, prefix("/api/v1/extensions")},
 	// App sign-in hands out credentials (app-sign-in): every
 	// method. The list of signed-in apps stays readable.
 	{"The OpenTodo app", false, exact("/app/sign-in")},

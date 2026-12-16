@@ -121,6 +121,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     description: () => t('Habits, Goals, Time sectors, Billing and other optional features'),
   },
   {
+    id: 'extensions', label: msg('Extensions'), group: 'app', icon: 'layers',
+    description: () => t('Manage built-in extensions'),
+    visible: (user) => user.extensionPlatform === true,
+  },
+  {
     id: 'language', label: msg('Language and region'), group: 'app', icon: 'languages', description: () => t('Language, date and time formats, the first day of the week and the calendar grid'),
     // One page (settings-calm D2): the language, the date and time formats and the calendar grid.
     pages: pages([

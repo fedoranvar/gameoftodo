@@ -1334,6 +1334,8 @@ export interface PushTestResponse {
 export type AccountRole = 'owner' | 'admin' | 'member'
 
 export interface User {
+  /** Discovery result supplied by the settings view. */
+  extensionPlatform?: boolean
   id: string
   email: string
   name: string
@@ -1392,6 +1394,7 @@ export interface ResetPreview {
 }
 
 export interface AuthStatus {
+  extensionContractVersion?: number
   setupRequired: boolean
   /** The first account needs OPENTODO_SETUP_TOKEN (owner-bootstrap); absent on older servers. */
   setupTokenRequired?: boolean

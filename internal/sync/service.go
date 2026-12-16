@@ -23,10 +23,11 @@ type Service struct {
 	db *sql.DB
 	// rdb is the reader pool (store.OpenReader) for pure reads; nil uses db
 	// (OpenSpec change database-concurrency).
-	rdb      *sql.DB
-	now      func() time.Time
-	observer Observer
-	notifier *Notifier
+	rdb          *sql.DB
+	now          func() time.Time
+	observer     Observer
+	beforeCommit func(context.Context, *sql.Tx, []Change)
+	notifier     *Notifier
 	// sinks receive assignment events after commit (task-assignment design D4).
 	sinks notify.Multi
 	// commentLimiter caps comment creation per account (comments-and-activity).
@@ -131,6 +132,7 @@ func (s *Service) pullBytes() int {
 // FieldChange is one field's transition within a batch. From is nil (JSON null)
 // when the field had no stored value before the batch.
 type FieldChange struct {
+	OpID string          `json:"-"` // final winning operation of this field
 	From json.RawMessage `json:"from"`
 	To   json.RawMessage `json:"to"`
 }
@@ -155,6 +157,9 @@ type Observer func(ctx context.Context, changes []Change)
 // SetObserver installs the post-commit observer (nil removes it). Call it during
 // wiring, before the service handles requests.
 func (s *Service) SetObserver(o Observer) { s.observer = o }
+
+// SetBeforeCommit installs a local transactional observer during service wiring.
+func (s *Service) SetBeforeCommit(f func(context.Context, *sql.Tx, []Change)) { s.beforeCommit = f }
 
 // SetAttachmentLimit installs the per-file attachment size limit in bytes, read
 // per batch (owner settings can change it without a restart); nil or 0 means
@@ -455,6 +460,7 @@ func (t *changeTracker) record(scope string, op Op, prev json.RawMessage) {
 		fc.From = prev
 	}
 	fc.To = append(json.RawMessage(nil), op.Value...)
+	fc.OpID = op.ID
 	c.Fields[op.Field] = fc
 }
 

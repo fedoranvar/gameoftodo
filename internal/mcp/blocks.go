@@ -44,6 +44,8 @@ type Client struct {
 	Apps bool
 	// Decrypting is true for a request from `ot mcp --decrypt` (D4).
 	Decrypting bool
+	// ExtensionEvents is true for an HTTP client that accepts event streams.
+	ExtensionEvents bool
 }
 
 // blocksFor reports whether the display tools are offered: an Apps client,

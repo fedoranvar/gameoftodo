@@ -444,6 +444,8 @@ The server holds no key. For an account with [end-to-end encryption](e2ee.md), e
 - Every request gets one `application/json` response; notifications get `202 Accepted` with no body. The server opens no event streams: `GET /mcp` is 405, and an `Accept` header that admits only `text/event-stream` is 406. No `Mcp-Session-Id` is issued, except when an `initialize` announces MCP Apps (`capabilities.extensions["io.modelcontextprotocol/ui"]` with the MIME type `text/html;profile=mcp-app`). That client gets an `Mcp-Session-Id` starting with `apps.`, which it sends back on later requests so the server keeps offering it the [blocks](#blocks-in-the-assistants-answer-mcp-apps). The id holds no state and is no credential, and `DELETE /mcp` stays 405. An `MCP-Protocol-Version` header naming an unsupported version is 400. Batches (JSON arrays) are accepted.
 - Methods: `initialize`, `ping`, `tools/list`, `tools/call`, `resources/list`, `resources/templates/list`, `resources/read`. Anything else is `-32601`; malformed JSON is `-32700` (HTTP 400).
 
+On self-hosted GameOfTodo, built-in extensions can contribute to the same endpoint. MCP clients negotiating 2025-11-25 can [subscribe to extension list changes](PLUGIN_SDK.md#mcp).
+
 ## Limits and security
 
 - **Authentication**: `Authorization: Bearer <access or API token>`. The session cookie is ignored on `/mcp`, so a web page you visit cannot use your browser session to read your tasks. A missing, unknown or revoked token, or the token of a deactivated account, is 401 with a `WWW-Authenticate: Bearer` challenge that names the protected-resource document ([OAuth clients](mcp-oauth.md)). Failed attempts count toward the per-address sign-in limit (10 per minute), after which requests get 429.

@@ -5,6 +5,7 @@
 // its composer pinned to the bottom) and the facts (TaskFacts). Below 1024 px the
 // facts sit under the notes (below 768 px a phone draws the task with PhoneTaskPage).
 // Esc, Close and Back return to the list.
+import { ExtensionTaskCards } from '../../extensions/contributions'
 import { useLayoutEffect, useRef, useState, Suspense } from 'react'
 import { roleOf } from '../../lib/sharing'
 import { t } from '../../lib/i18n'
@@ -113,7 +114,7 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
     <div ref={rootRef} className={`${PAGE_FRAME} px-page-gutter lg:flex lg:min-h-full lg:flex-col`} data-task-page={task.id} data-detail-for={task.id} data-detail-variant="page">
       <PageHeader title={crumbs} help="task-panel" barActions
         back={desktop ? undefined : { label: t('Back to the list'), onClick: nav.onBack }}
-        menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen} />}
+        menu={<TaskActionsMenu userId={userId} m={m} page readOnly={locked} onOpen={onOpen} />}
         actions={<>{stepper}{desktop && <IconButton icon="x" size="sm" label={t('Close')} shortcut="Esc" onClick={nav.onBack} data-task-close />}</>} />
       {viewer && <ReadOnlyNote />}
       {isSample(task) && !readOnly && <SampleNotice />}
@@ -149,6 +150,7 @@ export function TaskPageView({ taskId, userId, readOnly: viewer, projects, label
           <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} boxed onToggle={m.toggle} onOpen={onOpen} />
           {/* When a repeating task was done (completion-history). */}
           <CompletionHistory task={task} />
+          <ExtensionTaskCards task={task} userId={userId} />
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={root} />
           <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} page />
           {/* Above the sticky tab bar (z 5), under the page header (z 10): pinned over the thread, the

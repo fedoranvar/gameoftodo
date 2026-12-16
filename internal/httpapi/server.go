@@ -239,6 +239,7 @@ type Server struct {
 	rules      *rules.Engine
 	ruleSwitch *settings.Switch
 	mcp        *mcp.Server
+	mcpStreams chan struct{}
 	// agentTools is the AI agent tool registry behind /mcp and agentAccess the
 	// users' "Allow AI assistants to make changes" switches (mcp-write-tools).
 	agentTools  *agenttools.Registry

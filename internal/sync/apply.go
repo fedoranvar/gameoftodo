@@ -339,6 +339,10 @@ func (b *applyBatch) finish(guard WriteGuard) (ApplyResult, error) {
 	if res.Audience, err = audience(ctx, tx, b.userID, b.touched); err != nil {
 		return res, err
 	}
+	changes := b.tracker.changes()
+	if s.beforeCommit != nil && len(changes) > 0 {
+		s.beforeCommit(ctx, tx, changes)
+	}
 	if err := tx.Commit(); err != nil {
 		return res, err
 	}
@@ -349,7 +353,6 @@ func (b *applyBatch) finish(guard WriteGuard) (ApplyResult, error) {
 	// The batch is committed: what follows must happen even if the client
 	// disconnected and the request's context was cancelled (sync-convergence).
 	post := context.WithoutCancel(ctx)
-	changes := b.tracker.changes()
 	if s.observer != nil && len(changes) > 0 {
 		s.observer(post, changes)
 	}

@@ -1811,6 +1811,17 @@ The owner sets the default light and dark theme of the server and offers up to 2
 
 The writes are refused on a demo instance. There is no environment variable for the default theme.
 
+### GameOfTodo extensions
+
+A self-hosted GameOfTodo server advertises its extension contract in the optional `extensionContractVersion` field of `GET /api/v1/auth/status`. See the [extension SDK](PLUGIN_SDK.md) for supported method and storage contracts.
+
+| Route | Does |
+| --- | --- |
+| `GET /api/v1/extensions` | Signed in with account-wide permissions. Lists the contract version, capabilities and registered plugin statuses. |
+| `PUT /api/v1/extensions/{plugin}/state` | Owner with a credential. Accepts and returns `{"enabled":true}`. Conflicting dependencies return 409. |
+| `GET /api/v1/extensions/{plugin}/methods/{method}` | Reads the signed-in caller's plugin data through an enabled plugin method. |
+| `PUT /api/v1/extensions/{plugin}/methods/{method}` | Calls an enabled plugin method with its declared JSON arguments. Invalid arguments return 400. |
+
 ### Click a task to
 
 The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Defaults**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `""` to follow the server) and always wins. `GET /api/v1/auth/status` carries `"rowClick": {"default": "select"}` for a signed-in caller.

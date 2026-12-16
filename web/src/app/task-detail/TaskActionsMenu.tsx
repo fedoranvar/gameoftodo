@@ -2,6 +2,7 @@
 // change task-full-page): Copy link, Help, the parent and recurring task, Version
 // history and Time entries (task-panel-timeline D4), time tracking, Focus, the task page, Duplicate, Attach, Remove origin, the
 // assistant's Rewrite this, Find a slot and Break this down, and Delete. The page has no Expand: it already is the page.
+import { ExtensionTaskActions } from '../../extensions/contributions'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { keysOf } from '../../lib/shortcuts'
@@ -27,7 +28,7 @@ import type { TaskDetailModel } from './useTaskDetail'
  */
 export interface TaskMenuStep { position: string; hasPrev: boolean; hasNext: boolean; onStep: (step: 1 | -1) => void; arrows: boolean; onArrows: (on: boolean) => void }
 
-export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDetailModel; page: boolean; readOnly: boolean; onOpen?: (id: string) => void; step?: TaskMenuStep }) {
+export function TaskActionsMenu({ m, page, readOnly, onOpen, step, userId }: { userId?: string; m: TaskDetailModel; page: boolean; readOnly: boolean; onOpen?: (id: string) => void; step?: TaskMenuStep }) {
   const { task, parent, series } = m
   const connected = useConnected('task', task?.id)
   const habits = useHabitsEnabled()
@@ -79,6 +80,7 @@ export function TaskActionsMenu({ m, page, readOnly, onOpen, step }: { m: TaskDe
       {/* The task's note as a standalone note (notes-overview D6); its batch and Undo load on first use. */}
       {!readOnly && !task.deleted_at && !!task.description?.trim() && <MenuItem label={t('Move note to a new note')} icon="notebook-pen"
         description={t('The note leaves the task; Undo puts it back')} onSelect={() => void import('../notes/noteActions').then((a) => a.moveNoteOut(task.id))} data-move-note-out />}
+      <ExtensionTaskActions task={task} userId={userId} />
       {!readOnly && <MenuSeparator />}
       {!readOnly && <MenuItem label={t('Delete')} icon="trash-2" danger onSelect={m.remove} />}
     </Menu>

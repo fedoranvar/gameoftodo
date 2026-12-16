@@ -20,12 +20,15 @@ import { useServerVersion } from '../lib/serverVersion'
 import { useNewsDot } from '../lib/whatsNew'
 import { NewsDot } from './NewsDot'
 import { composing } from '../lib/composeKey'
+import { useExtensions } from '../extensions/discovery'
+import { enabledPage } from '../extensions/contributions'
+import { ExtensionManager } from '../extensions/ExtensionManager'
 
 export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features', language: 'settings/language',
+  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features', extensions: 'settings/extensions', language: 'settings/language',
   notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', ai: 'settings/assistant', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
@@ -75,7 +78,10 @@ let leftPage: { section: string; page: string } | null = null
  * their content, and an unknown or hidden id opens the first visible section (or the
  * section's overview), all replacing the address.
  */
-export function SettingsView({ user, onLogout, section, page: pageId, anchor }: { user: User; onLogout: () => void; section?: SettingsSectionId; page?: string; anchor?: string }) {
+export function SettingsView({ user: account, onLogout, section, page: pageId, anchor }: { user: User; onLogout: () => void; section?: SettingsSectionId; page?: string; anchor?: string }) {
+  const discovery = useExtensions(account.id, true)
+  const user = useMemo(() => discovery ? { ...account, extensionPlatform: true } : account, [account, discovery])
+  const pluginPage = section === 'extensions' ? enabledPage(pageId, discovery?.extensions) : undefined
   const current = resolveSection(user, section)
   const twoColumn = useMediaQuery(SETTINGS_TWO_COLUMN_QUERY)
   const first = firstSection(user)
@@ -88,7 +94,8 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const shown: SettingsSection | null = current ?? (!isHome && (twoColumn || (requested && requested !== 'import')) ? first : null)
   const pages = shown ? visiblePages(user, shown) : []
   const hasOverview = pages.length > 0
-  const resolvedSub: SettingsPage | null = shown && current ? resolvePage(user, shown, pageId) : null
+  const resolvedSub: SettingsPage | null = pluginPage && pageId ? { id: pageId, label: pageId === pluginPage.settings ? "Settings" : (discovery?.extensions.find((plugin) => plugin.id === pluginPage.id)?.name ?? pluginPage.id), icon: "layers" }
+    : shown && current ? resolvePage(user, shown, pageId) : null
   // settings-calm D1: from 1024 px, opening a section with sub-pages opens its first sub-page directly instead of a duplicate overview,
   // unless the section's overview says more than the pane (ai-settings-clarity D1).
   const skipsOverview = twoColumn && hasOverview && shown?.overview !== 'always'
@@ -130,7 +137,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   // Address repair, in place so Back leaves Settings (settings-navigation "Legacy settings addresses").
   // After the focus effect, so a setting it asks the next page to focus is not taken here.
   useEffect(() => {
-    if (!requested || requested === 'import') return
+    if (!requested || requested === 'import' || (requested === 'extensions' && discovery === undefined)) return
     if (!current) { navigate({ view: 'settings', section: first.id }, { replace: true }); return }
     // An anchor of an earlier layout (/settings/integrations#webhooks, /settings/account/profile#habits) opens the page that holds it.
     const moved = hash ? anchorTarget(user, current.id, hash) : null
@@ -143,7 +150,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
     // A moved sub-page (LEGACY_SUBPAGES: /settings/ai/mcp → /settings/ai/apps) shows its new address too.
     const relocated = requested !== current.id || (!!requestedPage && !!resolvedSub && requestedPage !== resolvedSub.id)
     if (requested in LEGACY_SETTINGS_IDS || relocated || (requestedPage && !resolvedSub) || (skipsOverview && !resolvedSub)) navigate(canonical, { replace: true })
-  }, [requested, requestedPage, section, pageId, current, sub, resolvedSub, skipsOverview, first.id, hash, user])
+  }, [requested, requestedPage, section, pageId, current, sub, resolvedSub, skipsOverview, first.id, hash, user, discovery])
 
   if (!shown && !isHome) {
     return (
@@ -227,7 +234,8 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
               <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
                 lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : PAGE_LEADS[shown.id] ? t(PAGE_LEADS[shown.id]) : shown.description(user)} />
               <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
-                {hasOverview && !sub
+                {shown.id === "extensions" && discovery ? <ExtensionManager statuses={discovery.extensions} page={sub?.id} userId={user.id} owner={user.role === "owner"} />
+                  : hasOverview && !sub
                   ? <SettingsOverviewPage section={shown} user={user} />
                   : <SettingsPageContent section={shown} page={sub} sole={sole} user={user} onLogout={onLogout} />}
               </SettingsPendingGate>

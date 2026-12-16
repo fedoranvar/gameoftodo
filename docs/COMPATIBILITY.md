@@ -9,6 +9,30 @@ order: 90
 ---
 # GameOfTodo compatibility
 
-Stage 0 records the original OpenTodo build and tests in [MEMORY.md](../MEMORY.md). The reference uses `f4fdc756022d5c4507646212560a5a81ebee82f8` in a disposable data directory. Baseline commands and the update procedure are in [UPSTREAM.md](UPSTREAM.md).
+The OpenTodo reference is commit `f4fdc756022d5c4507646212560a5a81ebee82f8`. All runtime checks use disposable data directories, accounts and CLI profiles. See [the development and upstream guide](UPSTREAM.md) and [the upstream protocol policy](stability.md).
 
-The upstream compatibility contract covers [REST, sync, MCP, CLI and import/export](stability.md). The stage 1 matrix will record which client/server pairs have been verified with extensions.
+## Verified web combinations
+
+The matrix runs in Chromium with the original and modified PWA assets from separate binaries. For mixed pairs, Playwright changes the static asset source while keeping the API and session on the chosen server.
+
+| PWA | Server | Verified outcome |
+| --- | --- | --- |
+| OpenTodo | OpenTodo | Registration, server task creation and Inbox rendering. The upstream browser E2E also verifies offline sync, phone layout, views, habits and MCP. |
+| OpenTodo | GameOfTodo | Login and Inbox rendering with a task preserved from the original database. The extension entry is absent. |
+| GameOfTodo | OpenTodo | Login and Inbox rendering with original data. The server advertises no extension contract, its extension endpoint returns 404 and the settings entry is absent. |
+| GameOfTodo | GameOfTodo | Core Inbox, extension discovery, owner activation, Demo page and settings, persisted state after off/on, and settings layout at 390 and 1280 pixels. |
+
+Run the matrix after `make build` with Playwright available and `OPENTODO_REFERENCE_BIN=/path/to/original/opentodo node scripts/e2e-extensions.mjs`.
+
+## Protocol and data checks
+
+- The HTTP tests run upstream import/export round trips and OpenAPI contracts. The sync client contract suite replays older request/response pairs. Two-browser offline sync is covered by the original E2E suite.
+- A GameOfTodo SQLite backup restores the Demo Plugin's disabled state, saved data and receipt. The original task database opens on the GameOfTodo binary without advancing the upstream schema for plugins.
+- REST and MCP coverage includes unauthorized callers, workspace-bound credentials, extension argument validation, legacy MCP tools/list, enable/disable, duplicate completion delivery, migration, handler failure and list-change notifications.
+- The CLI smoke test uses the same server behavior and reports the result separately from the PWA matrix.
+
+## Boundaries
+
+The matrix covers Chromium PWA combinations. Android, iOS, other browsers, Obsidian and browser capture packages have no GameOfTodo UI compatibility claim. The upstream Obsidian and browser capture unit suites can run independently. Hosted multi-tenant and public demo deployments stay in base mode.
+
+Stage 1 has one server-observed event, `task.completed`. Historic imports and recurrence record creation do not count as that transition. Plugin state uses the server database and full server backups. There is no client-side extension replica. MCP notifications use authenticated SSE on protocol 2025-11-25 and clients on older revisions may re-list.

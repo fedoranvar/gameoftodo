@@ -5203,6 +5203,7 @@
                     "enabled": false,
                     "keyVersion": 1
                   },
+                  "extensionContractVersion": 1,
                   "hosted": false,
                   "mfa": {
                     "enrolled": false,
@@ -5307,6 +5308,9 @@
                         "keyVersion"
                       ],
                       "type": "object"
+                    },
+                    "extensionContractVersion": {
+                      "type": "number"
                     },
                     "hosted": {
                       "type": "boolean"
@@ -12527,6 +12531,334 @@
           "Hosted servers"
         ],
         "x-opentodo-policy": "owner-only.credential.recent"
+      }
+    },
+    "/api/v1/extensions": {
+      "get": {
+        "description": "Signed in with account-wide permissions. Lists the contract version, capabilities and registered plugin statuses.\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#gameoftodo-extensions"
+        },
+        "operationId": "getExtensions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "capabilities": [
+                    "rest"
+                  ],
+                  "contractVersion": 1,
+                  "extensions": [
+                    {
+                      "appMajor": 1,
+                      "author": "GameOfTodo",
+                      "compatible": true,
+                      "contractVersion": 1,
+                      "dependencies": [],
+                      "description": "Counts task completions recorded while this extension is enabled.",
+                      "id": "demo",
+                      "name": "Demo Plugin",
+                      "permissions": [
+                        "task.completed"
+                      ],
+                      "sdkMajor": 1,
+                      "state": "disabled",
+                      "version": "1.0.0"
+                    }
+                  ],
+                  "sdkMajor": 1
+                },
+                "schema": {
+                  "properties": {
+                    "capabilities": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "contractVersion": {
+                      "type": "number"
+                    },
+                    "extensions": {
+                      "items": {
+                        "properties": {
+                          "appMajor": {
+                            "type": "number"
+                          },
+                          "author": {
+                            "type": "string"
+                          },
+                          "compatible": {
+                            "type": "boolean"
+                          },
+                          "contractVersion": {
+                            "type": "number"
+                          },
+                          "dependencies": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "error": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "permissions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "sdkMajor": {
+                            "type": "number"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "appMajor",
+                          "author",
+                          "compatible",
+                          "contractVersion",
+                          "dependencies",
+                          "description",
+                          "id",
+                          "name",
+                          "permissions",
+                          "sdkMajor",
+                          "state",
+                          "version"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "sdkMajor": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "capabilities",
+                    "contractVersion",
+                    "extensions",
+                    "sdkMajor"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List extensions",
+        "tags": [
+          "GameOfTodo extensions"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/extensions/{plugin}/methods/{method}": {
+      "get": {
+        "description": "Reads the signed-in caller's plugin data through an enabled plugin method.\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#gameoftodo-extensions"
+        },
+        "operationId": "getExtensionsByPluginMethodsByMethod",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "method",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "completed": 0,
+                  "counting": true
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a extension method",
+        "tags": [
+          "GameOfTodo extensions"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "put": {
+        "description": "Calls an enabled plugin method with its declared JSON arguments. Invalid arguments return 400.\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#gameoftodo-extensions"
+        },
+        "operationId": "putExtensionsByPluginMethodsByMethod",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "method",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "counting": false
+              }
+            }
+          },
+          "description": "The body's fields are not described yet; the example shows one."
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "completed": 0,
+                  "counting": false
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Replace a extension method",
+        "tags": [
+          "GameOfTodo extensions"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/extensions/{plugin}/state": {
+      "put": {
+        "description": "Owner with a credential. Accepts and returns `{\"enabled\":true}`. Conflicting dependencies return 409.\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#gameoftodo-extensions"
+        },
+        "operationId": "putExtensionsByPluginState",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plugin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "enabled": true
+              },
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "enabled": true
+                },
+                "schema": {
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update extension state",
+        "tags": [
+          "GameOfTodo extensions"
+        ],
+        "x-opentodo-policy": "owner-only.credential"
       }
     },
     "/api/v1/fields": {
@@ -57685,6 +58017,13 @@
         "url": "https://open-todo.app/docs/api/#device-relay"
       },
       "name": "Device relay"
+    },
+    {
+      "description": "A self-hosted GameOfTodo server advertises its extension contract in the optional `extensionContractVersion` field of `GET /api/v1/auth/status`. See the [extension SDK](https://open-todo.app/docs/PLUGIN_SDK/) for supported method and storage contracts.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#gameoftodo-extensions"
+      },
+      "name": "GameOfTodo extensions"
     },
     {
       "description": "The Goal links routes.",

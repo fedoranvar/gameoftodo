@@ -1,3 +1,4 @@
+import { rememberExtensionSupport } from '../extensions/support'
 import { errorMessage } from './i18n/errors'
 import { t } from './i18n/catalog'
 import { fetchWithTimeout, FileReadError, NetworkError, RequestTimeoutError, timeouts } from './http'
@@ -292,7 +293,11 @@ export function ownerSwitch<Get = { enabled: boolean }, Put = Get>(name: string,
 }
 
 export const api = {
-  authStatus: () => request<AuthStatus>('GET', '/api/v1/auth/status'),
+  authStatus: async () => {
+    const status = await request<AuthStatus>('GET', '/api/v1/auth/status')
+    rememberExtensionSupport(status?.extensionContractVersion)
+    return status
+  },
   /** Hosted servers only: the owner's download of the whole server (multi-tenant-host). */
   downloadServerArchive: () => downloadServerArchive(),
   exportDocument: () => exportDocument(),

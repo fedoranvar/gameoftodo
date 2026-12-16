@@ -26,3 +26,7 @@ Make it as good as Linear's website or Apple Notes: simple purpose, simple archi
 - Go, TypeScript, design, dates and data conventions: `docs/contributing/packages.md#conventions`.
 - Work in `mobile/`: read "Architecture: one engine, native surfaces" in `mobile/README.md` first; no task semantics in Swift or Kotlin.
 - A change a person sees: follow `docs/interface-guide.md` and the budget in `web/src/app/budget.json`, look at it with `make preview` and `make shots` at 1280 and 390 px in light and dark, and attach the before/after shots to the pull request.
+
+## GameOfTodo extension changes
+
+Keep built-in plugins in their own packages and declare permissions in their manifests. Keep extension state out of upstream entities and the sync protocol. Use the existing HTTP policies and MCP dispatcher. Run the tests named in [the compatibility guide](docs/COMPATIBILITY.md) when changing event semantics, storage migrations, or MCP catalogs. The [SDK](docs/PLUGIN_SDK.md) and [roadmap](docs/roadmap.md#gameoftodo-plugin-roadmap) describe the implemented contracts and planned plugins.

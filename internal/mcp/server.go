@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
+	"github.com/OpenTodoApp/opentodo/internal/extensions"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -30,7 +31,9 @@ import (
 // Negotiation echoes the client's version when listed and answers the newest
 // otherwise (design D1). 2025-03-26 is the first revision with the streamable
 // HTTP transport.
-var ProtocolVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26"}
+const ExtensionEventsVersion = "2025-11-25"
+
+var ProtocolVersions = []string{ExtensionEventsVersion, "2025-06-18", "2025-03-26"}
 
 // SupportedVersion reports whether v is one of ProtocolVersions.
 func SupportedVersion(v string) bool {
@@ -52,10 +55,11 @@ const MaxItems = agenttools.MaxItems
 
 // Server answers MCP requests for one authenticated caller at a time.
 type Server struct {
-	tools   *agenttools.Registry
-	version string
-	log     *slog.Logger
-	issues  func(ctx context.Context, userID string) (any, error)
+	tools      *agenttools.Registry
+	version    string
+	log        *slog.Logger
+	extensions *extensions.Registry
+	issues     func(ctx context.Context, userID string) (any, error)
 }
 
 // Options configure a Server.
@@ -64,7 +68,8 @@ type Options struct {
 	Log     *slog.Logger     // debug log of method and duration (nil: discard)
 	Now     func() time.Time // clock for server_time and date views (nil: time.Now)
 	// Tools is the agent tool registry (nil: a registry over syncSvc with Now).
-	Tools *agenttools.Registry
+	Tools      *agenttools.Registry
+	Extensions *extensions.Registry
 	// IssuesResource reads the user's issue connections from the stored state
 	// (OpenSpec `issue-connections`); nil serves the feature as off.
 	IssuesResource func(ctx context.Context, userID string) (any, error)
@@ -72,7 +77,7 @@ type Options struct {
 
 // New wires a Server over the agent tool registry.
 func New(syncSvc *opsync.Service, opts Options) *Server {
-	s := &Server{tools: opts.Tools, version: opts.Version, log: opts.Log, issues: opts.IssuesResource}
+	s := &Server{tools: opts.Tools, version: opts.Version, log: opts.Log, issues: opts.IssuesResource, extensions: opts.Extensions}
 	if s.log == nil {
 		s.log = slog.New(slog.DiscardHandler)
 	}
@@ -317,28 +322,38 @@ func (s *Server) dispatch(ctx context.Context, c agenttools.Caller, cl Client, m
 	}
 	switch method {
 	case "initialize":
-		return s.initialize(c, params)
+		return s.initialize(c, params, cl.ExtensionEvents && s.extensions != nil && ExtensionCaller(ctx, c))
 	case "ping":
 		return struct{}{}, nil
 	case "tools/list":
 		// Computed per request: write tools appear only while the owner's
 		// switch, the user's switch and an agent token all allow them.
 		// The display tools are offered to an Apps client only (mcp-blocks).
-		return map[string]any{"tools": s.toolList(c, cl)}, nil
+		return map[string]any{"tools": s.extensionTools(ctx, c, s.toolList(c, cl))}, nil
 	case "tools/call":
+		if result, handled, err := s.extensionRequest(ctx, c, extensions.MCPTool, params); handled {
+			return result, err
+		}
 		return s.callTool(ctx, c, cl, params)
 	case "resources/list":
+		resources := s.extensionResources(ctx, c, resourceList())
 		if cl.Apps {
-			return map[string]any{"resources": append(anyList(resourceList()), anyList(blockResources())...)}, nil
+			return map[string]any{"resources": append(anyList(resources), anyList(blockResources())...)}, nil
 		}
-		return map[string]any{"resources": resourceList()}, nil
+		return map[string]any{"resources": resources}, nil
 	case "resources/templates/list":
 		return map[string]any{"resourceTemplates": resourceTemplates()}, nil
 	case "resources/read":
+		if result, handled, err := s.extensionRequest(ctx, c, extensions.MCPResource, params); handled {
+			return result, err
+		}
 		return s.readResource(ctx, c.UserID, params)
 	case "prompts/list":
-		return map[string]any{"prompts": promptList()}, nil
+		return map[string]any{"prompts": s.extensionPrompts(ctx, c, promptList())}, nil
 	case "prompts/get":
+		if result, handled, err := s.extensionRequest(ctx, c, extensions.MCPPrompt, params); handled {
+			return result, err
+		}
 		return s.getPrompt(params)
 	}
 	return nil, &rpcError{Code: CodeMethodNotFound, Message: "method not found: " + method}
@@ -358,7 +373,7 @@ const WriteInstructions = "Access to this user's OpenTodo projects and tasks, wi
 	"Every change goes into the task's history, labelled as made by an AI assistant, and can be undone by the user; nothing is ever deleted permanently. " +
 	"Make only the changes the user asked for, and confirm before changing many items. " + agenttools.Notice
 
-func (s *Server) initialize(c agenttools.Caller, params json.RawMessage) (any, error) {
+func (s *Server) initialize(c agenttools.Caller, params json.RawMessage, extensionEvents bool) (any, error) {
 	var p struct {
 		ProtocolVersion *string `json:"protocolVersion"`
 	}
@@ -369,12 +384,13 @@ func (s *Server) initialize(c agenttools.Caller, params json.RawMessage) (any, e
 	if SupportedVersion(*p.ProtocolVersion) {
 		version = *p.ProtocolVersion
 	}
+	listChanged := extensionEvents && version == ExtensionEventsVersion
 	return map[string]any{
 		"protocolVersion": version,
 		"capabilities": map[string]any{
-			"tools":     map[string]any{"listChanged": false},
-			"resources": map[string]any{"subscribe": false, "listChanged": false},
-			"prompts":   map[string]any{"listChanged": false},
+			"tools":     map[string]any{"listChanged": listChanged},
+			"resources": map[string]any{"subscribe": false, "listChanged": listChanged},
+			"prompts":   map[string]any{"listChanged": listChanged},
 		},
 		"serverInfo":   map[string]any{"name": "opentodo", "title": "OpenTodo", "version": s.version},
 		"instructions": instructions(c),

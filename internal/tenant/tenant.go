@@ -195,6 +195,7 @@ func (t *Tenant) Close() error {
 		// not lead the jobs: cancel it and wait for its outcome first.
 		if t.Set != nil {
 			t.Backups.Stop()
+			t.Extensions.Shutdown(context.Background())
 			t.Sync.Notifier().CloseAll()
 			// The last limit windows, so a restart does not reset them (persistent-limits D1).
 			if err := t.Limits.Flush(context.Background()); err != nil {

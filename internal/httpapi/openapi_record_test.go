@@ -188,6 +188,10 @@ func recordExamples(t *testing.T) (map[string]recordedExample, map[string]any) {
 	for k, v := range errs {
 		errs[k] = x.stable(v)
 	}
+	x.call("GET /api/v1/extensions", "/api/v1/extensions", nil, 200)
+	x.call("PUT /api/v1/extensions/{plugin}/state", "/api/v1/extensions/demo/state", map[string]bool{"enabled": true}, 200)
+	x.call("GET /api/v1/extensions/{plugin}/methods/{method}", "/api/v1/extensions/demo/methods/stats", nil, 200)
+	x.call("PUT /api/v1/extensions/{plugin}/methods/{method}", "/api/v1/extensions/demo/methods/preferences", map[string]bool{"counting": false}, 200)
 	return x.out, errs
 }
 

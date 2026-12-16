@@ -169,6 +169,7 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerEncryptionRoutes(mux)
 	// Read-only MCP endpoint and its owner toggle (OpenSpec `mcp-server`).
 	s.registerMCPRoutes(mux)
+	s.registerExtensionRoutes(mux)
 	s.registerAgentAccountRoutes(mux)
 	// Device relay for encrypted accounts' MCP calls (OpenSpec `mcp-device-relay`).
 	s.registerRelayRoutes(mux)

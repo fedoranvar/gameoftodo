@@ -27,6 +27,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/demo"
 	"github.com/OpenTodoApp/opentodo/internal/digest"
 	"github.com/OpenTodoApp/opentodo/internal/email"
+	"github.com/OpenTodoApp/opentodo/internal/extensions"
 	"github.com/OpenTodoApp/opentodo/internal/importer"
 	"github.com/OpenTodoApp/opentodo/internal/issues"
 	"github.com/OpenTodoApp/opentodo/internal/jobs"
@@ -105,15 +106,16 @@ type Set struct {
 	// once this process leads the jobs, otherwise nothing.
 	Signal *jobs.Signal
 
-	Auth     *auth.Service
-	Sync     *opsync.Service
-	Settings *settings.Store
-	Hooks    *webhook.Service
-	Inbox    *notify.InApp
-	Backups  *backup.Service
-	MCP      *mcp.Settings
-	MCPOAuth *mcpoauth.Store // OAuth in front of /mcp (mcp-oauth)
-	Push     *push.Service   // nil when web push is off
+	Auth       *auth.Service
+	Sync       *opsync.Service
+	Settings   *settings.Store
+	Hooks      *webhook.Service
+	Extensions *extensions.Registry
+	Inbox      *notify.InApp
+	Backups    *backup.Service
+	MCP        *mcp.Settings
+	MCPOAuth   *mcpoauth.Store // OAuth in front of /mcp (mcp-oauth)
+	Push       *push.Service   // nil when web push is off
 	// Apple is iPhone push through the relay (ios-push-relay); nil with Push.
 	Apple    *push.Apple
 	Email    *email.Service
@@ -276,6 +278,7 @@ func Build(ctx context.Context, cfg config.Config, db, reader *sql.DB, o Options
 	s.STT = stt.New(s.Settings, cfg.DataDir, cfg.STT, s.Hooks.AllowPrivate)
 	s.Compaction = compaction.New(compaction.Options{DB: db, Reader: reader, Sync: s.Sync, Settings: s.Settings, DataDir: cfg.DataDir,
 		Signal: s.Signal, Now: o.Now, Log: log})
+	s.wireExtensions(ctx, db)
 	return s, nil
 }
 

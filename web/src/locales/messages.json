@@ -7014,6 +7014,9 @@
   "Extend the ticked range up": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Extensions": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Eyes": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
@@ -10486,6 +10489,9 @@
   ],
   "Manage": [
     "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Manage built-in extensions": [
+    "web/src/app/settingsSections.ts"
   ],
   "Manage features": [
     "web/src/app/goals/GoalsScreen.tsx",

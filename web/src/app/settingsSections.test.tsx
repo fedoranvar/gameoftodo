@@ -36,11 +36,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'workspaces', 'appearance', 'general', 'features', 'language', 'notifications', 'capture', 'about', 'ai', 'integrations', 'data', 'people', 'server'] as const
+const SECTION_IDS = ['account', 'workspaces', 'appearance', 'general', 'features', 'extensions', 'language', 'notifications', 'capture', 'about', 'ai', 'integrations', 'data', 'people', 'server'] as const
 
 describe('routes', () => {
-  it('parses and builds /settings/<section> for the fourteen sections', () => {
-    expect(SETTINGS_SECTION_IDS).toEqual(TEN)
+  it('parses and builds /settings/<section> for each registered settings section', () => {
+    expect(SETTINGS_SECTION_IDS).toEqual(SECTION_IDS)
     for (const id of SETTINGS_SECTION_IDS) {
       expect(parseRoute(`/settings/${id}`)).toEqual({ view: 'settings', section: id })
       expect(routePath({ view: 'settings', section: id })).toBe(`/settings/${id}`)
@@ -119,6 +119,8 @@ describe('section table', () => {
     expect(resolveSection(admin, 'server')).toBeNull()
     expect(resolveSection(owner, 'server')?.label).toBe('Server')
     expect(resolveSection(member, undefined)).toBeNull()
+    expect(resolveSection(member, 'extensions')).toBeNull()
+    expect(resolveSection({ ...member, extensionPlatform: true }, 'extensions')?.label).toBe('Extensions')
   })
 
   it('describes what each viewer will find', () => {
@@ -299,11 +301,13 @@ describe('opening a section', () => {
   })
 
   it('has no help link or action in any card header', () => {
-    const all = withoutLearnMore(TEN.map((id) => render(owner, id)).join('\n'))
+    const account = { ...owner, extensionPlatform: true }
+    const pages = SECTION_IDS.map((id) => render(account, id)).join('\n')
+    const all = withoutLearnMore(pages)
     expect(all).not.toContain('data-help-screen="settings/password"')
-    expect(all.match(/data-help-screen="settings\/[a-z-]+"/g)?.length).toBe(TEN.length)
+    expect(all.match(/data-help-screen="settings\/[a-z-]+"/g)?.length).toBe(SECTION_IDS.length)
     // Learn more sits in a card's line, never in its header.
-    expect(TEN.map((id) => render(owner, id)).join('\n')).not.toMatch(/<h2[^>]*>[^<]*<button/)
+    expect(pages).not.toMatch(/<h2[^>]*>[^<]*<button/)
   })
 })
 

@@ -1,0 +1,12 @@
+{
+  "contractVersion": 1,
+  "id": "demo",
+  "name": "Demo Plugin",
+  "description": "Counts task completions recorded while this extension is enabled.",
+  "version": "1.0.0",
+  "author": "GameOfTodo",
+  "appMajor": 1,
+  "sdkMajor": 1,
+  "dependencies": [],
+  "permissions": ["task.completed", "rest.read", "rest.write", "mcp.tool"]
+}

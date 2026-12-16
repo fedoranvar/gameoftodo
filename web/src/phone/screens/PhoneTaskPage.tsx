@@ -4,6 +4,7 @@
 // editors are the present ones, which open as bottom sheets on a phone; only the
 // date has a sheet of its own. Nothing here writes: every edit goes through the
 // editor or the hook that the desktop page uses.
+import { ExtensionTaskCards } from '../../extensions/contributions'
 import { useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { t } from '../../lib/i18n'
 import { isSample } from '../../lib/sampleTasks'
@@ -143,7 +144,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             <TaskNotes task={task} readOnly={locked} outline="auto" />
           </div>
         )}
-        extra={<><RotationLine as="div" className="px-1" task={task} userId={userId} /><LocationPreview shown={f.shownLocation} /></>}
+        extra={<><RotationLine as="div" className="px-1" task={task} userId={userId} /><LocationPreview shown={f.shownLocation} /><ExtensionTaskCards task={task} userId={userId} /></>}
         rest={(
           <div className="min-w-0 space-y-4" data-task-rest>
             <FieldsGroup task={task} readOnly={locked} />
@@ -154,7 +155,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             <div ref={setFooter} data-panel-footer className="sticky bottom-0 z-[6] bg-canvas pb-3 pt-2 empty:hidden" />
           </div>
         )}
-        menu={<TaskActionsMenu m={m} page readOnly={locked} onOpen={onOpen}
+        menu={<TaskActionsMenu userId={userId} m={m} page readOnly={locked} onOpen={onOpen}
           step={position ? { position, hasPrev: nav.hasPrev, hasNext: nav.hasNext, onStep: nav.onStep, arrows, onArrows: setArrows } : undefined} />}
         steps={position && arrows ? <>
           <IconButton icon="arrow-up" size="sm" label={t('Previous task')} disabled={!nav.hasPrev} onClick={() => nav.onStep(-1)} className="touch-target" data-task-prev />

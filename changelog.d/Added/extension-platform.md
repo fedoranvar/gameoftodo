@@ -1,0 +1,1 @@
+- **Built-in extensions.** GameOfTodo adds built-in extensions with a Settings manager, scoped data, task completion events and contributions to the existing MCP server. The optional Demo Plugin counts the account's task completions.

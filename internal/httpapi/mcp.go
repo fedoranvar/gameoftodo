@@ -57,7 +57,8 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 	}
 	// Calendar event tools (calendar-event-edits D8): the PATCH route's own path.
 	s.agentTools.SetEventEditor(calendarEventEditor{s})
-	s.mcp = mcp.New(s.sync, mcp.Options{Version: s.version, Log: s.log, Tools: s.agentTools, IssuesResource: s.issuesResource})
+	s.mcp = mcp.New(s.sync, mcp.Options{Version: s.version, Log: s.log, Tools: s.agentTools, IssuesResource: s.issuesResource, Extensions: s.set.Extensions})
+	s.mcpStreams = make(chan struct{}, 16)
 	// Every method reaches the handler so a disabled endpoint is 404 for all of
 	// them and an enabled one can answer 405 for anything but POST.
 	mux.handle("/mcp", public("assistants authenticate with a bearer token in the handler").DemoDenied(), s.handleMCP)
@@ -80,9 +81,10 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 		return
 	}
-	if r.Method != http.MethodPost {
-		// No server-initiated SSE stream (GET) and no sessions to end (DELETE):
-		// an Apps session id holds no state (mcp-blocks D6).
+	acceptsEvents := acceptsMCPEvents(r.Header.Get("Accept"))
+	stream := r.Method == http.MethodGet && acceptsEvents && s.set.Extensions != nil &&
+		r.Header.Get("MCP-Protocol-Version") == mcp.ExtensionEventsVersion
+	if r.Method != http.MethodPost && !stream {
 		w.Header().Set("Allow", http.MethodPost)
 		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "the MCP endpoint accepts POST only")
 		return
@@ -122,6 +124,10 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 	if tok.Workspaces != nil {
 		r = r.WithContext(opsync.WithReach(r.Context(), tok.Workspaces))
 	}
+	if stream {
+		s.streamExtensionChanges(w, r, u, tok)
+		return
+	}
 	if !acceptsJSON(r.Header.Get("Accept")) {
 		writeError(w, http.StatusNotAcceptable, "not_acceptable", "responses are application/json; this server opens no event streams")
 		return
@@ -148,7 +154,7 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 	// decrypting bridge (D4): hints that choose the tools offered, never a
 	// credential; the bearer token above authorizes the request.
 	client := mcp.Client{ProtocolVersion: r.Header.Get("MCP-Protocol-Version"),
-		Apps: mcp.AppsSession(r.Header.Get(mcp.SessionHeader)), Decrypting: r.Header.Get(mcp.BridgeHeader) == "decrypt"}
+		Apps: mcp.AppsSession(r.Header.Get(mcp.SessionHeader)), Decrypting: r.Header.Get(mcp.BridgeHeader) == "decrypt", ExtensionEvents: acceptsEvents}
 	out, malformed, announced := s.mcp.HandleClient(r.Context(), caller, client, body)
 	if announced {
 		w.Header().Set(mcp.SessionHeader, mcp.NewAppsSession())

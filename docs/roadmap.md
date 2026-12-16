@@ -370,3 +370,25 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
 
 <!-- roadmap:end -->
+
+## GameOfTodo plugin roadmap
+
+### GameOfTodo Plugin
+
+Use OpenTodo's tasks, habits, projects and goals as the underlying planner. [Reminosity](https://reminosity.ru) is the functional reference.
+
+- XP, levels, ranks, characteristics, skills and life areas
+- Dailies, Weeklies, Monthlies and recurring rewards
+- Quests, achievements and gaming resources
+- Progress, regression, recovery, negative habits and grace periods
+- Configurable game rules and a journal of game changes
+
+Define event coverage, ordering and reversal before awarding persistent progression. Specify how to handle historic data, late offline writes and plugin save restoration.
+
+### DOM Protocol Plugin
+
+Design entity registration and resolution, cross-system links, related objects, Entity Picker, Entity Card and external entity providers. Evaluate integrations with Диспетчер, Узел, Пульт and other DOM applications. The protocol is a separate design effort.
+
+### Custom MCP Plugin
+
+Explore registering user-defined tools and integrations through the same MCP extension contract. A new review is needed for credentials, permission scope and execution of user-supplied definitions. MCP proxies, external server aggregation and a tool builder remain future work.

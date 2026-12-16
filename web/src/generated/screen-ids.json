@@ -48,6 +48,7 @@
   "settings/digest",
   "settings/email",
   "settings/encryption",
+  "settings/extensions",
   "settings/features",
   "settings/focus",
   "settings/general",

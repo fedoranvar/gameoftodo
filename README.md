@@ -1,4 +1,4 @@
-> **GameOfTodo** is a fork of OpenTodo. See the [NixOS development setup and upstream baseline](docs/UPSTREAM.md) and [compatibility checks](docs/COMPATIBILITY.md).
+> **GameOfTodo** is a fork of OpenTodo. See the [NixOS development setup and upstream baseline](docs/UPSTREAM.md) and [compatibility checks](docs/COMPATIBILITY.md). Open **Settings → Extensions** on a self-hosted GameOfTodo server to manage built-in plugins. See the [extension guide](docs/EXTENSIONS.md), [Plugin SDK](docs/PLUGIN_SDK.md) and [roadmap](docs/roadmap.md#gameoftodo-plugin-roadmap).
 
 <h1 align="center">
   <picture>

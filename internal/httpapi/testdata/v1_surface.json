@@ -4870,6 +4870,7 @@
         "encryption": "object",
         "encryption.enabled": "boolean",
         "encryption.keyVersion": "number",
+        "extensionContractVersion": "number",
         "hosted": "boolean",
         "mfa": "object|null",
         "mfa.enrolled": "boolean",
@@ -5289,6 +5290,37 @@
     },
     "GET /api/v1/export/archive": {
       "policy": "owner-only.credential.recent"
+    },
+    "GET /api/v1/extensions": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "capabilities": "array",
+        "contractVersion": "number",
+        "extensions": "array",
+        "extensions[].appMajor": "number",
+        "extensions[].author": "string",
+        "extensions[].compatible": "boolean",
+        "extensions[].contractVersion": "number",
+        "extensions[].dependencies": "array",
+        "extensions[].description": "string",
+        "extensions[].error": "string",
+        "extensions[].id": "string",
+        "extensions[].name": "string",
+        "extensions[].permissions": "array",
+        "extensions[].sdkMajor": "number",
+        "extensions[].state": "string",
+        "extensions[].version": "string",
+        "sdkMajor": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/extensions/{plugin}/methods/{method}": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/fields": {
       "policy": "signed-in",
@@ -13186,6 +13218,24 @@
         "keys.wrappedByPassphrase": "string",
         "keys.wrappedByRecovery": "string"
       }
+    },
+    "PUT /api/v1/extensions/{plugin}/methods/{method}": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/extensions/{plugin}/state": {
+      "policy": "owner-only.credential",
+      "request": {
+        "enabled": "boolean|null?"
+      },
+      "response": {
+        "enabled": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "PUT /api/v1/me/agent-access": {
       "policy": "signed-in.full-tokens",

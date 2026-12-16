@@ -1,0 +1,62 @@
+name: GameOfTodo extensions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    env:
+      GOFLAGS: -buildvcs=false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build GameOfTodo
+        run: |
+          (cd web && npm ci --no-audit --no-fund && npm run build)
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
+      - name: Extension registry, migrations, REST and MCP contracts
+        run: |
+          go test ./internal/extensions/... ./internal/mcp
+          go test ./internal/httpapi -run 'ExtensionsHTTP|Test(Mcp|ErrorCodesFixture|OpenAPI|EveryRouteDeclaresAPolicy|DemoDenyListMatchesPolicy|EveryRouteIsInTheAPIDoc|V1SurfaceIsAdditive|RoundTripExportImportExport)'
+          go test ./internal/backup -run 'TestRestore(UnencryptedArchive|ArchiveWithExtensions)'
+      - name: Upstream sync client contracts
+        run: npm run test:contract
+        working-directory: web
+      - name: Check out the OpenTodo reference
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OpenTodoApp/OpenTodo
+          ref: f4fdc756022d5c4507646212560a5a81ebee82f8
+          path: .reference-opentodo
+          persist-credentials: false
+      - name: Build OpenTodo
+        run: |
+          (cd web && npm ci --no-audit --no-fund && npm run build)
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
+        working-directory: .reference-opentodo
+      - run: npm i -g --no-audit --no-fund playwright@"$(cat .playwright-version)"
+      - name: Test PWA pairs, database upgrade and extension settings
+        env:
+          OPENTODO_REFERENCE_BIN: .reference-opentodo/bin/opentodo
+        run: node scripts/e2e-extensions.mjs

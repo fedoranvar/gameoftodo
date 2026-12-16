@@ -3,6 +3,7 @@
 // Inbox, task-full-page D3), or in a centred dialog over the page (task-dialog). Everywhere
 // else a task opens as its page (TaskPageView);
 // both read the same model (useTaskDetail) and the same parts.
+import { ExtensionTaskCards } from '../../extensions/contributions'
 import { FeatureScopeProvider } from '../../lib/features'
 import { useWorkspaceIdOfTask } from '../../lib/allWorkspaces'
 import { useEffect, useLayoutEffect, useRef, useState, Suspense } from 'react'
@@ -132,7 +133,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
         {!locked && !task.completed_at && !task.deleted_at && (
           <IconButton icon="clock" label={t('Start focus')} onClick={() => act(startFocusOn(task.id))} data-panel-focus className="touch-target" />
         )}
-        <TaskActionsMenu m={m} page={false} readOnly={locked} onOpen={onOpen} />
+        <TaskActionsMenu userId={userId} m={m} page={false} readOnly={locked} onOpen={onOpen} />
         <IconButton icon="x" label={t('Close')} onClick={onDismiss ?? onClose} data-overlay-close className="touch-target" />
         </div>
       </div>
@@ -155,6 +156,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} onToggle={m.toggle} onOpen={onOpen} />
           {/* When a repeating task was done (completion-history). */}
           <CompletionHistory task={task} />
+          <ExtensionTaskCards task={task} userId={userId} />
           <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
           <TaskNotes task={task} readOnly={locked} />
           {/* An import's origin without a link, quietly at the foot (import-origin-quiet D1); Remove origin is in the header menu. */}
