@@ -94,8 +94,12 @@ export function SettingsView({ user: account, onLogout, section, page: pageId, a
   const shown: SettingsSection | null = current ?? (!isHome && (twoColumn || (requested && requested !== 'import')) ? first : null)
   const pages = shown ? visiblePages(user, shown) : []
   const hasOverview = pages.length > 0
-  const resolvedSub: SettingsPage | null = pluginPage && pageId ? { id: pageId, label: pageId === pluginPage.settings ? "Settings" : (discovery?.extensions.find((plugin) => plugin.id === pluginPage.id)?.name ?? pluginPage.id), icon: "layers" }
-    : shown && current ? resolvePage(user, shown, pageId) : null
+  const pluginTitle = pluginPage && (pageId === pluginPage.settings
+    ? t('Settings') : discovery?.extensions.find((plugin) => plugin.id === pluginPage.id)?.name ?? pluginPage.id)
+  const resolvedSub = useMemo<SettingsPage | null>(() => {
+    if (pluginTitle && pageId) return { id: pageId, label: pluginTitle, icon: 'layers' }
+    return shown && current ? resolvePage(user, shown, pageId) : null
+  }, [current, pageId, pluginTitle, shown, user])
   // settings-calm D1: from 1024 px, opening a section with sub-pages opens its first sub-page directly instead of a duplicate overview,
   // unless the section's overview says more than the pane (ai-settings-clarity D1).
   const skipsOverview = twoColumn && hasOverview && shown?.overview !== 'always'
