@@ -10,7 +10,7 @@ export function ExtensionManager({ statuses, page, userId, owner }: {
   const [busy, setBusy] = useState<string>()
   const [error, setError] = useState('')
   const opened = enabledPage(page, statuses)
-  if (opened) return <opened.render settings={page === opened.settings} />
+  if (opened) return <opened.render key={userId} settings={page === opened.settings} />
   async function toggle(id: string, enabled: boolean) {
     setBusy(id)
     setError('')

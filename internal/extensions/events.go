@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"slices"
 
 	"github.com/OpenTodoApp/opentodo/internal/importer"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -25,13 +26,14 @@ func knownEvent(kind string) bool {
 func (r *Registry) DeliverChanges(ctx context.Context, tx *sql.Tx, changes []opsync.Change, observedAt int64) error {
 	importing := importer.IsWrite(ctx)
 	var subscribed map[string]bool
+	var location bool
 	for _, change := range changes {
 		if !relevantChange(change) {
 			continue
 		}
 		if subscribed == nil {
 			var err error
-			subscribed, err = r.subscribedEvents(ctx, tx)
+			subscribed, location, err = r.subscribedEvents(ctx, tx)
 			if err != nil || len(subscribed) == 0 {
 				return err
 			}
@@ -47,33 +49,43 @@ func (r *Registry) DeliverChanges(ctx context.Context, tx *sql.Tx, changes []ops
 		}
 		base := eventSnapshot(change, fields, observedAt)
 		for _, event := range deriveEvents(base, change, fields, legacy, importing) {
-			if subscribed[event.Type] {
-				if err := r.Deliver(ctx, tx, event); err != nil {
+			if !subscribed[event.Type] {
+				continue
+			}
+			if location && (event.Type == TaskCompletionChanged || event.Type == TaskDeleted) {
+				event.SubjectID, event.WorkspaceID, err = opsync.TaskEventSource(ctx, tx, event.ScopeID, event.EntityID, event.SeriesID)
+				if err != nil {
 					return err
 				}
+			}
+			if err := r.Deliver(ctx, tx, event); err != nil {
+				return err
 			}
 		}
 	}
 	return nil
 }
 
-func (r *Registry) subscribedEvents(ctx context.Context, tx *sql.Tx) (map[string]bool, error) {
+func (r *Registry) subscribedEvents(ctx context.Context, tx *sql.Tx) (map[string]bool, bool, error) {
 	out := map[string]bool{}
+	var location bool
 	for _, p := range r.order {
 		if len(p.plugin.Events) == 0 {
 			continue
 		}
 		enabled, err := isEnabled(ctx, tx, p.ID)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		if enabled {
+			observesTasks := p.plugin.Events[TaskCompletionChanged] != nil || p.plugin.Events[TaskDeleted] != nil
+			location = location || observesTasks && (p.plugin.SubjectEvents || slices.Contains(p.Permissions, WorkspaceRead))
 			for kind := range p.plugin.Events {
 				out[kind] = true
 			}
 		}
 	}
-	return out, nil
+	return out, location, nil
 }
 
 func relevantChange(change opsync.Change) bool {

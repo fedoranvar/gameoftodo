@@ -40,3 +40,13 @@ All Go packages outside HTTP passed together. The single-package HTTP run hit th
 ## Next iteration
 
 Design the GameOfTodo Plugin's initial snapshot, reconciliation and period rules using the Stage 2 event contract. Decide how user time zones and late arrivals affect period boundaries, and which historic data participates. See the [roadmap](docs/roadmap.md#gameoftodo-plugin-roadmap) for GameOfTodo, DOM Protocol and Custom MCP.
+
+## Stage 3 design
+
+GameOfTodo is a disabled-by-default built-in plugin in `extensions/gameoftodo`. It imports the public `extensions/sdk` facade and owns the rule, journal and level formula. Its optional lazy PWA contribution uses the shared Settings surfaces. The host keeps delivery, current workspace membership and project grants authoritative. One player maps to one account and can keep aggregate historical XP even after losing workspace access.
+
+A logical subject can be delivered in order across authors through the opt-in SDK capability. This lets a collaborator reopen a task while compensating the original reward owner. Creation op identity survives sharing the task's project. The journal and its totals index commit with the delivery receipt. Full backups include them. See the [extension guide](docs/GAMEOFTODO.md) for disabled intervals, import and Trash behavior.
+
+The [SDK distribution audit](docs/PLUGIN_SDK.md#independent-distribution) records the current build-time boundary and the next steps toward separately versioned repositories and GitHub Releases. The roadmap keeps build composition and future Extension Manager installation separate from game progression, periodic rewards, optional presentation and independent Global Overview, DOM Protocol and Custom MCP plugins.
+
+Stage 3 verification used the pinned Nix shell and disposable databases. All 1,019 HTTP cases passed across six shards, and the other Go package tests passed separately. The focused gameplay checks covered delayed delivery and retry, shared rewards after a project is shared, competition between offline changes, and reconstruction of the totals index after restoring a full backup. The web suite passed 13,266 tests with four skipped, and all 28 performance tests passed. The CLI smoke, ten upstream browser E2E scripts, 11 client sync contracts and four PWA/server pairs passed. The entry and static closure measured 359.5 and 633.2 KB gzip. Browser profile and preferences were checked at 1280 and 390 pixels in light and dark. Native device checks were unavailable on the Linux host.

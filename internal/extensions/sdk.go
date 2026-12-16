@@ -30,6 +30,8 @@ const (
 	MCPTool               = "mcp.tool"
 	MCPResource           = "mcp.resource"
 	MCPPrompt             = "mcp.prompt"
+	SubjectStorage        = "storage.subject"
+	WorkspaceRead         = "workspace.read"
 )
 
 var (
@@ -69,6 +71,8 @@ type Event struct {
 	Actor               string
 	EntityID            string
 	ScopeID             string
+	SubjectID           string          `json:",omitempty"` // canonical identity, when available across scope changes
+	WorkspaceID         string          `json:",omitempty"`
 	Field               string          `json:",omitempty"`
 	Skipped             bool            `json:",omitempty"`
 	OperationID         string          `json:",omitempty"`
@@ -101,14 +105,17 @@ type Method struct {
 }
 
 type Plugin struct {
-	Manifest   json.RawMessage
-	Initialize func(context.Context) error
-	Enable     func(context.Context) error
-	Disable    func(context.Context) error
-	Shutdown   func(context.Context) error
-	Migrations []func(context.Context, Migration) error
-	Events     map[string]func(context.Context, Data, Event) error
-	Methods    map[string][]Method
+	// SubjectEvents opts in to ordering each logical subject across authors.
+	// It requires the storage.subject manifest permission.
+	SubjectEvents bool
+	Manifest      json.RawMessage
+	Initialize    func(context.Context) error
+	Enable        func(context.Context) error
+	Disable       func(context.Context) error
+	Shutdown      func(context.Context) error
+	Migrations    []func(context.Context, Migration) error
+	Events        map[string]func(context.Context, Data, Event) error
+	Methods       map[string][]Method
 }
 
 func (m Method) Schema() map[string]any {

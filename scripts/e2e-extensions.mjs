@@ -12,6 +12,8 @@ const dataDir = await mkdtemp(join(tmpdir(), 'gameoftodo-compat-'))
 const email = 'extensions@example.com'
 const password = 'extension test password'
 const taskTitle = 'Original OpenTodo task'
+const gamePath = '/api/v1/extensions/gameoftodo'
+const gameProfile = '/settings/extensions/gameoftodo'
 let original, fork
 
 async function request(context, base, method, path, data, status) {
@@ -87,6 +89,15 @@ try {
     await settings(olderPage, fork, false)
     const after = await request(older, fork.base, 'GET', `/api/v1/tasks/${originalTask.id}`, undefined, 200)
     assert.equal(after.title, taskTitle)
+    await request(older, fork.base, 'PUT', gamePath + '/state', { enabled: true }, 200)
+    await olderPage.reload()
+    await olderPage.getByRole('heading', { name: 'Settings', exact: true }).waitFor()
+    await settings(olderPage, fork, false)
+    const mixedTask = await request(older, fork.base, 'POST', '/api/v1/tasks', { title: 'Mixed client completion' }, 201)
+    await request(older, fork.base, 'PATCH', `/api/v1/tasks/${mixedTask.id}`, { completed_at: Date.now() }, 200)
+    assert.equal((await request(older, fork.base, 'GET', gamePath + '/methods/player-get', undefined, 200)).progress.xp, 10)
+    await request(older, fork.base, 'PATCH', `/api/v1/tasks/${mixedTask.id}`, { completed_at: null }, 200)
+    await request(older, fork.base, 'PUT', gamePath + '/state', { enabled: false }, 200)
     await older.close()
     console.log('OpenTodo PWA → GameOfTodo server, original task preserved after upgrade')
 
@@ -133,8 +144,45 @@ try {
         }
       }
     }
+    await page.goto(fork.base + '/settings/extensions')
+    const gameToggle = page.getByRole('switch', { name: 'Enable GameOfTodo', exact: true })
+    await gameToggle.waitFor()
+    assert.equal(await gameToggle.getAttribute('aria-checked'), 'false')
+    await gameToggle.click()
+    const game = page.getByRole('region', { name: 'GameOfTodo', exact: true })
+    await game.getByRole('link', { name: 'Open', exact: true }).click()
+    await page.getByRole('progressbar', { name: 'Progress to the next level' }).waitFor()
+    assert.equal(await page.locator('output').textContent(), '0 XP')
+    await page.getByRole('link', { name: 'Settings', exact: true }).last().click()
+    await page.getByRole('textbox', { name: 'XP per completed task', exact: true }).fill('15')
+    await page.getByRole('textbox', { name: 'XP per level', exact: true }).fill('25')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByText('Saved', { exact: true }).waitFor()
+    await request(modified, fork.base, 'PATCH', `/api/v1/tasks/${originalTask.id}`, { completed_at: null }, 200)
+    await request(modified, fork.base, 'PATCH', `/api/v1/tasks/${originalTask.id}`, { completed_at: Date.now() }, 200)
+    await page.getByRole('link', { name: 'Profile', exact: true }).click()
+    await page.getByText('10 XP to the next level').waitFor()
+    assert.equal(await page.locator('output').textContent(), '15 XP')
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme })
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        if (shots) await page.screenshot({ path: join(shots, `gameoftodo-${width}-${colorScheme}.png`) })
+      }
+    }
+    await request(modified, fork.base, 'PATCH', `/api/v1/tasks/${originalTask.id}`, { completed_at: null }, 200)
+    await page.reload()
+    await page.getByText('−15 XP', { exact: true }).or(page.getByText('-15 XP', { exact: true })).first().waitFor()
+    assert.equal(await page.locator('output').textContent(), '0 XP')
+    await page.goto(fork.base + '/settings/extensions')
+    await gameToggle.click()
+    await game.getByRole('link', { name: 'Open', exact: true }).waitFor({ state: 'hidden' })
+    await page.goto(fork.base + gameProfile)
+    await gameToggle.waitFor()
+    assert.equal(await page.getByRole('progressbar', { name: 'Progress to the next level' }).count(), 0)
     await modified.close()
-    console.log('GameOfTodo PWA → GameOfTodo server, extension lifecycle and persisted settings')
+    console.log('GameOfTodo PWA → GameOfTodo server, both plugins exercised with persisted settings')
   } finally {
     await referenceAssets.stop()
   }

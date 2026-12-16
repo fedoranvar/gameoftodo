@@ -146,6 +146,7 @@ func TestExtensionsHTTPAndMCP(t *testing.T) {
 
 func TestDemoExtensionRecurringAndConcurrentSync(t *testing.T) {
 	e := ownerEnv(t)
+	gameEnabled(e, true)
 	e.now.Freeze(time.Date(2026, 10, 12, 12, 0, 0, 0, time.Local))
 	resp, out := e.do("PUT", "/api/v1/extensions/demo/state", map[string]bool{"enabled": true})
 	e.mustStatus(resp, 200, out)
@@ -204,6 +205,7 @@ func TestDemoExtensionRecurringAndConcurrentSync(t *testing.T) {
 		}
 	}
 	count(1)
+	gamePlayer(e, 10, 1)
 	resp, out = e.do("GET", "/api/v1/tasks/"+record, nil)
 	e.mustStatus(resp, 200, out)
 	if out["completed_at"] != float64(ts+2) || out["occurrence_date"] != "2026-10-19" {

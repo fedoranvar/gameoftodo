@@ -1,0 +1,12 @@
+{
+  "contractVersion": 1,
+  "id": "gameoftodo",
+  "name": "GameOfTodo",
+  "description": "XP and levels for completing tasks.",
+  "version": "1.0.0",
+  "author": "GameOfTodo",
+  "appMajor": 1,
+  "sdkMajor": 1,
+  "dependencies": [],
+  "permissions": ["task.completion_changed", "task.deleted", "storage.subject", "workspace.read", "rest.read", "rest.write", "mcp.tool"]
+}

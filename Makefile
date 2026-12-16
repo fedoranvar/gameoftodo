@@ -437,7 +437,7 @@ ci-checks: fmt-check ui-lint i18n-check templates-check news-check openspec-vali
 
 ## gofmt gate: no Go file may need formatting.
 fmt-check:
-	@out=$$(gofmt -l cmd internal skills); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
+	@out=$$(gofmt -l cmd internal extensions skills); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
 
 ## Browser end-to-end checks (two devices, offline edits converging, saved views, the
 ## decrypting MCP bridge) against a throwaway server on :18081 each. Expects `make build`

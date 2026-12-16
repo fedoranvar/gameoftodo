@@ -22,7 +22,7 @@ code_files=$files
 code=false
 docs=false
 mobile=false
-if printf '%s\n' "$code_files" | grep -qE '^(internal/|cmd/|web/|extension/|deploy/|skills/|go\.(mod|sum)$|Dockerfile|\.dockerignore$|docker-compose\.yml$|Makefile$|\.playwright-version$|\.github/|templates/|scripts/(lib/|e2e\.sh$|e2e-layout|e2e-safe-area|e2e-smoke|e2e-views|e2e-offline|cli-smoke|ui-check|coolify|deploy|ci-changes|repo-checks|templates-|release/|bundle-budget))'; then
+if printf '%s\n' "$code_files" | grep -qE '^(internal/|extensions/|cmd/|web/|extension/|deploy/|skills/|go\.(mod|sum)$|Dockerfile|\.dockerignore$|docker-compose\.yml$|Makefile$|\.playwright-version$|\.github/|templates/|scripts/(lib/|e2e\.sh$|e2e-layout|e2e-safe-area|e2e-smoke|e2e-views|e2e-offline|cli-smoke|ui-check|coolify|deploy|ci-changes|repo-checks|templates-|release/|bundle-budget))'; then
   code=true
 fi
 if printf '%s\n' "$files" | grep -qE '^(docs/|website/|CHANGELOG\.md$|changelog\.d/|README\.md$|openspec/|scripts/(site-bundle|e2e-docs|screenshots|docs-screenshots))'; then
@@ -35,7 +35,7 @@ fi
 ci='\.github/workflows/ci\.yml$|scripts/ci-changes\.sh$'
 match() { printf '%s\n' "$code_files" | grep -qE "^($1|$ci)" && echo true || echo false; }
 ui=$(match '\.playwright-version$|web/src/|web/public/|web/\.storybook/|web/index\.html$|web/package(-lock)?\.json$|web/vite\.config\.ts$|scripts/ui-check/')
-layout=$(match 'web/|internal/|cmd/opentodo/|templates/|go\.(mod|sum)$|Makefile$|\.playwright-version$|scripts/(e2e|ux-audit/|lib/)')
+layout=$(match 'web/|internal/|extensions/|cmd/opentodo/|templates/|go\.(mod|sum)$|Makefile$|\.playwright-version$|scripts/(e2e|ux-audit/|lib/)')
 # The accessibility gate on real screens (accessibility-aa D1): the web app and the audit scripts.
 a11y=$(match 'web/|scripts/ux-audit/|scripts/lib/|\.playwright-version$')
 extension=$(match 'extension/|Makefile$')

@@ -19,7 +19,7 @@ const dueDeliveries = `
 	WHERE d.plugin=? AND d.delivered=0 AND d.next_attempt IS NOT NULL
 	AND EXISTS (SELECT 1 FROM gameoftodo_extensions p WHERE p.plugin=d.plugin AND p.enabled=1)
 	AND NOT EXISTS (SELECT 1 FROM gameoftodo_extension_deliveries older
-		WHERE older.plugin=d.plugin AND older.user_id=d.user_id AND older.stream=d.stream
+		WHERE older.plugin=d.plugin AND (? OR older.user_id=d.user_id) AND older.stream=d.stream
 		AND older.delivered=0 AND older.seq<d.seq)`
 
 // Deliver captures an event in the source transaction and attempts the head of
@@ -34,16 +34,22 @@ func (r *Registry) Deliver(ctx context.Context, tx *sql.Tx, event Event) error {
 	if event.ObservedAt == 0 {
 		event.ObservedAt = time.Now().UnixMilli()
 	}
-	payload, err := json.Marshal(event)
-	if err != nil {
-		return err
-	}
-	stream := eventStream(event)
 	for _, p := range r.order {
 		if p.plugin.Events[event.Type] == nil {
 			continue
 		}
-		if err := r.enqueue(ctx, tx, p, event, stream, string(payload)); err != nil {
+		captured := event
+		if !slices.Contains(p.Permissions, WorkspaceRead) {
+			captured.WorkspaceID = ""
+		}
+		if !p.plugin.SubjectEvents {
+			captured.SubjectID = ""
+		}
+		payload, err := json.Marshal(captured)
+		if err != nil {
+			return err
+		}
+		if err := r.enqueue(ctx, tx, p, captured, deliveryStream(p, captured), string(payload)); err != nil {
 			return fmt.Errorf("queue extension %s event: %w", p.ID, err)
 		}
 	}
@@ -62,6 +68,18 @@ func eventStream(event Event) string {
 	}
 	b, _ := json.Marshal([4]string{event.ScopeID, kind, subject, date})
 	return string(b)
+}
+
+func deliveryStream(p *entry, event Event) string {
+	if p.plugin.SubjectEvents && event.SubjectID != "" {
+		date := ""
+		if event.SeriesID != "" {
+			date = event.OccurrenceDate
+		}
+		b, _ := json.Marshal([3]string{event.EntityType, event.SubjectID, date})
+		return string(b)
+	}
+	return eventStream(event)
 }
 
 func (r *Registry) enqueue(ctx context.Context, tx *sql.Tx, p *entry, event Event, stream, payload string) error {
@@ -83,7 +101,7 @@ func (r *Registry) enqueue(ctx context.Context, tx *sql.Tx, p *entry, event Even
 	}
 	var head bool
 	if err := tx.QueryRowContext(ctx, `SELECT NOT EXISTS (SELECT 1 FROM gameoftodo_extension_deliveries
-		WHERE plugin=? AND user_id=? AND stream=? AND delivered=0 AND seq<?)`, p.ID, event.Actor, stream, seq).Scan(&head); err != nil || !head {
+		WHERE plugin=? AND (? OR user_id=?) AND stream=? AND delivered=0 AND seq<?)`, p.ID, p.plugin.SubjectEvents, event.Actor, stream, seq).Scan(&head); err != nil || !head {
 		return err
 	}
 	return r.attempt(ctx, tx, p, event, seq, 0, event.ObservedAt)
@@ -118,7 +136,11 @@ func (r *Registry) attempt(ctx context.Context, tx *sql.Tx, p *entry, event Even
 		event.After = slices.Clone(event.After)
 		event.CompletedAt = slices.Clone(event.CompletedAt)
 		event.PreviousCompletedAt = slices.Clone(event.PreviousCompletedAt)
-		return run(ctx, Data{tx: tx, plugin: p.ID, user: event.Actor, write: true}, event)
+		data := Data{tx: tx, plugin: p.ID, user: event.Actor, write: true, processedAt: now}
+		if p.plugin.SubjectEvents {
+			data.subject = deliveryStream(p, event)
+		}
+		return run(ctx, data, event)
 	})
 	if runErr != nil {
 		if _, err := tx.ExecContext(ctx, `ROLLBACK TO gameoftodo_extension_event`); err != nil {
@@ -148,7 +170,7 @@ func (r *Registry) NextEventAttempt(ctx context.Context) (time.Time, bool, error
 	var next sql.NullInt64
 	for _, p := range r.order {
 		var at sql.NullInt64
-		if err := r.db.QueryRowContext(ctx, `SELECT min(d.next_attempt)`+dueDeliveries, p.ID).Scan(&at); err != nil {
+		if err := r.db.QueryRowContext(ctx, `SELECT min(d.next_attempt)`+dueDeliveries, p.ID, p.plugin.SubjectEvents).Scan(&at); err != nil {
 			return time.Time{}, false, err
 		}
 		if at.Valid && (!next.Valid || at.Int64 < next.Int64) {
@@ -189,7 +211,7 @@ func (r *Registry) retryEvent(ctx context.Context, p *entry, now int64) (bool, e
 	var attempts int
 	var payload []byte
 	err = tx.QueryRowContext(ctx, `SELECT d.seq,d.attempts,d.payload`+dueDeliveries+
-		` AND d.next_attempt<=? ORDER BY d.seq LIMIT 1`, p.ID, now).Scan(&seq, &attempts, &payload)
+		` AND d.next_attempt<=? ORDER BY d.seq LIMIT 1`, p.ID, p.plugin.SubjectEvents, now).Scan(&seq, &attempts, &payload)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}

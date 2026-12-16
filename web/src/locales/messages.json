@@ -4509,6 +4509,9 @@
     "web/src/app/NotesEditor.tsx",
     "web/src/app/assistant/MessageActions.tsx"
   ],
+  "Could not load GameOfTodo": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
+  ],
   "Could not reach the server.": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -4523,6 +4526,9 @@
   ],
   "Could not save the note: {reason}": [
     "web/src/app/NotesEditor.tsx"
+  ],
+  "Could not save your settings": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "Count": [
     "web/src/lib/rules/sentence.ts",
@@ -9926,6 +9932,9 @@
   "Letters and symbols alone run commands. Turn off for speech input. This device only.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Level {level}": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
+  ],
   "Licence": [
     "web/src/app/ThemeAbout.tsx",
     "web/src/app/themes/EditorSections.tsx"
@@ -10231,6 +10240,8 @@
     "web/src/app/PlanView.tsx"
   ],
   "Loading…": [
+    "web/src/extensions/contributions.tsx",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx",
     "web/src/page/FormPageScreen.tsx",
     "web/src/page/NotePageScreen.tsx",
     "web/src/page/TaskPageScreen.tsx",
@@ -11681,6 +11692,9 @@
   ],
   "No URL set": [
     "web/src/app/BackupsPanel.tsx"
+  ],
+  "No XP recorded yet": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "No account with this email exists on this server.": [
     "web/src/lib/i18n/errors.ts"
@@ -14714,6 +14728,7 @@
   ],
   "Profile": [
     "web/src/app/settingsSections.ts",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Profile picture": [
@@ -14727,10 +14742,14 @@
   ],
   "Progress": [
     "web/src/app/ProjectsTable.tsx",
-    "web/src/app/goals/GoalPage.tsx"
+    "web/src/app/goals/GoalPage.tsx",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "Progress over time": [
     "web/src/app/goals/GoalPage.tsx"
+  ],
+  "Progress to the next level": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "Progress vs pace": [
     "web/src/app/goals/GoalPage.tsx"
@@ -15306,6 +15325,9 @@
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/ui/Combobox/useCombobox.ts"
+  ],
+  "Recent XP": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "Recent activity": [
     "web/src/lib/settingsCopy.ts"
@@ -16550,6 +16572,7 @@
     "web/src/app/task-list/InlineEditor.tsx",
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/ThemePreview.tsx",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx",
     "web/src/ui/patterns/SaveBar.tsx"
   ],
   "Save as template": [
@@ -16628,7 +16651,8 @@
     "web/src/app/views/SaveViewCard.tsx"
   ],
   "Saved": [
-    "web/src/app/routines/RoutineEditor.tsx"
+    "web/src/app/routines/RoutineEditor.tsx",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "Saved locations": [
     "web/src/app/locations/LocationEditor.tsx"
@@ -17289,6 +17313,7 @@
     "web/src/app/palette/entries.ts",
     "web/src/app/palette/index.ts",
     "web/src/app/surfaces/sidebarView.ts",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx",
     "web/src/lib/shortcuts.ts"
   ],
   "Settings search: clear the query, then return focus to the navigation pane": [
@@ -18867,6 +18892,7 @@
   ],
   "Task completed": [
     "web/src/app/focus/FocusView.tsx",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx",
     "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
@@ -18932,12 +18958,16 @@
   ],
   "Task reopened": [
     "web/src/app/task-list/boardReopen.ts",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx",
     "web/src/lib/undoActions.ts",
     "web/src/lib/webhooks.ts"
   ],
   "Task rows": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Task skipped": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "Task title": [
     "web/src/app/ShareCapture.tsx"
@@ -23365,7 +23395,8 @@
     "web/src/app/WorkspaceChoice.tsx",
     "web/src/app/WorkspaceControl.tsx",
     "web/src/app/WorkspacesSettings.tsx",
-    "web/src/app/settingsSections.ts"
+    "web/src/app/settingsSections.ts",
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "Workspaces need a connection to your server. The lists below are from this device.": [
     "web/src/app/WorkspaceGeneral.tsx",
@@ -23458,6 +23489,15 @@
   "Written by AI": [
     "web/src/app/routines/ProposalReview.tsx",
     "web/src/app/routines/RoutineEditor.tsx"
+  ],
+  "XP per completed task": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
+  ],
+  "XP per level": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
+  ],
+  "XP settings": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "XXXXX-XXXXX": [
     "web/src/app/AuthScreen.tsx"
@@ -28170,6 +28210,12 @@
   ],
   "{when}: details": [
     "web/src/app/routines/StepCard.tsx"
+  ],
+  "{xp} XP": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
+  ],
+  "{xp} XP to the next level": [
+    "web/src/extensions/gameoftodo/GameOfTodo.tsx"
   ],
   "· ignored: {columns}": [
     "web/src/app/ImportScreen.tsx"

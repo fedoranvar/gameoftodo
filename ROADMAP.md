@@ -425,6 +425,7 @@ One engine, native screens: the web app stays the only engine (sync, encryption,
 | Change | What | Issues |
 | --- | --- | --- |
 | `extension-platform-hardening` | Durable built-in extension deliveries and task, occurrence and habit transitions | |
+| `gameoftodo-core` | Optional task XP, levels, personal ledger, workspace progress, Settings and read-only MCP | |
 
 ## Future ideas
 

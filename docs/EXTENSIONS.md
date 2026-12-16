@@ -20,3 +20,5 @@ The Demo Plugin MCP tool is `gameoftodo.demo.stats`. It reads the caller's own c
 Full server backups carry extension data. The normal task export is intended for moving OpenTodo data between servers. To restore extension state, use a full server backup and a build with compatible extensions.
 
 See [the SDK](PLUGIN_SDK.md) for the developer contract and [compatibility](COMPATIBILITY.md) for verified clients.
+
+See [GameOfTodo XP and levels](GAMEOFTODO.md) for the progression plugin.

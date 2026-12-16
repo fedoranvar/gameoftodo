@@ -84,6 +84,7 @@ const tiers = [
   [['web/vitest.contract.config.ts'], { ui: 'false', layout: 'true' }],
   [['internal/sync/ops.go'], { ui: 'false', layout: 'true', extension: 'false', skill: 'false' }],
   [['internal/store/migrations/0099_x.sql'], { ui: 'false', layout: 'true' }],
+  [['extensions/gameoftodo/plugin.go'], { code: 'true', ui: 'false', layout: 'true', extension: 'false' }],
   [['scripts/ui-check/a11y.mjs'], { ui: 'true', layout: 'false' }],
   [['scripts/e2e-smoke.mjs'], { ui: 'false', layout: 'true' }],
   [['scripts/e2e.sh'], { ui: 'false', layout: 'true' }],

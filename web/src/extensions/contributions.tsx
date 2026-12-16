@@ -1,9 +1,17 @@
-import type { ComponentType } from 'react'
+import { Suspense, type ComponentType } from 'react'
+import { lazy } from '../lib/lazy'
+import { t } from '../lib/i18n'
 import type { Task } from '../lib/types'
 import { LinkButton, MenuItem } from '../ui'
 import { navigate } from '../app/router'
 import { Demo } from './demo/Demo'
 import { useExtensions, type PluginStatus } from './discovery'
+
+const GameOfTodo = lazy(() => import('./gameoftodo/GameOfTodo'))
+
+function GamePage({ settings }: { settings: boolean }) {
+  return <Suspense fallback={<p role="status">{t('Loading…')}</p>}><GameOfTodo settings={settings} /></Suspense>
+}
 
 interface WebPlugin {
   id: string
@@ -25,6 +33,8 @@ const plugins: readonly WebPlugin[] = [{
     run: () => navigate({ view: 'settings', section: 'extensions', page: 'demo' }),
   },
   taskCard: DemoTaskCard,
+}, {
+  id: 'gameoftodo', page: 'gameoftodo', settings: 'gameoftodo-settings', render: GamePage,
 }]
 
 export function webPlugin(id: string) {

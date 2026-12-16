@@ -67,12 +67,15 @@ func (r *Registry) Call(ctx context.Context, user, surface, id, name string, raw
 	var result any
 	err = protect(func() error {
 		var err error
-		result, err = method.Run(ctx, Data{tx: tx, plugin: id, user: user, write: surface == RESTWrite}, args)
+		result, err = method.Run(ctx, Data{tx: tx, plugin: id, user: user, write: surface == RESTWrite, workspaceRead: slices.Contains(p.Permissions, WorkspaceRead)}, args)
 		return err
 	})
 	if err != nil {
 		if errors.Is(err, ErrArguments) {
 			return nil, ErrArguments
+		}
+		if errors.Is(err, ErrUnavailable) {
+			return nil, ErrUnavailable
 		}
 		r.log.Error("extension method failed", "plugin", id, "method", name, "err", err)
 		return nil, ErrExecution

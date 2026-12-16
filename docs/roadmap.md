@@ -374,6 +374,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | Change | What | Status |
 | --- | --- | --- |
 | `extension-platform-hardening` | Durable built-in extension deliveries and task, occurrence and habit transitions | Shipped |
+| `gameoftodo-core` | Optional task XP, levels, personal ledger, workspace progress, Settings and read-only MCP | Shipped |
 
 <!-- roadmap:end -->
 
@@ -385,15 +386,19 @@ Stage 2 adds durable event delivery, task and habit transitions, and recovery af
 
 ### GameOfTodo Plugin
 
-Use OpenTodo's tasks, habits, projects and goals as the underlying planner. [Reminosity](https://reminosity.ru) is the functional reference.
+Stage 3 gives one player profile per account, with a reversible XP ledger, a shared level formula, workspace progress and personal reward settings. See [the extension guide](GAMEOFTODO.md).
 
-- XP, levels, ranks, characteristics, skills and life areas
-- Dailies, Weeklies, Monthlies and recurring rewards
-- Quests, achievements and gaming resources
-- Progress, regression, recovery, negative habits and grace periods
-- Configurable game rules and a journal of game changes
+Future periodic activities include Dailies, Weeklies and Monthlies, periodic rewards, completion streaks, progress and regression, and simple penalties for missed periods. Calendar and time-zone semantics need their own design.
 
-Define the plugin projection, its starting snapshot and reconciliation before awarding persistent progression. Specify how historic data, calendar periods, late offline writes and plugin save restoration affect the results.
+Themes, colors, icons, progress visuals and alternative terminology are a separate future track. The user can keep standard terminology with gameplay enabled. Terms such as Guild or Campaign belong to localizable presentation. Entity IDs, APIs, MCP contracts and sync keep their current vocabulary.
+
+### Global Overview Plugin
+
+Provide a separate view of tasks from accessible workspaces, with filters, grouping, aggregate statistics, reports for date ranges and a shared calendar. Let the user pick a workspace when creating tasks and update tasks without switching workspaces. Expose aggregate reads over MCP. Use the existing task data and access rules. Global Overview and GameOfTodo can each run independently.
+
+### Independent extension distribution
+
+Start with build-time registration and versioned public contracts. Extract separately tested server modules and web packages once the host APIs and compatibility fixtures are stable. Distribute source releases and matching build inputs via GitHub Releases. Add Extension Manager installation, upgrades and removal only once package verification, host compatibility and data retention have defined contracts. Propose generic host capabilities upstream independently of the GameOfTodo plugin. See the [SDK distribution audit](PLUGIN_SDK.md#independent-distribution).
 
 ### DOM Protocol Plugin
 

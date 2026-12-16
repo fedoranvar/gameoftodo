@@ -67,6 +67,7 @@ COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY cmd/ cmd/
 COPY internal/ internal/
+COPY extensions/ extensions/
 COPY --from=web-dist / internal/web/dist/
 # An own key (docker build --secret id=web_signing_key,src=key.pem) signs the list here,
 # on the build machine; the image never holds the key.

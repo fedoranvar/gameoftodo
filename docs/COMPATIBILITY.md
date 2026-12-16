@@ -18,9 +18,9 @@ The matrix runs in Chromium with the original and modified PWA assets from separ
 | PWA | Server | Verified outcome |
 | --- | --- | --- |
 | OpenTodo | OpenTodo | Registration, server task creation and Inbox rendering. The upstream browser E2E also verifies offline sync, phone layout, views, habits and MCP. |
-| OpenTodo | GameOfTodo | Login and Inbox rendering with a task preserved from the original database. The extension entry is absent. |
+| OpenTodo | GameOfTodo | Login and Inbox rendering with a task preserved from the original database. Completions reach the enabled progression plugin through the original API. The extension entry is absent from the original client. |
 | GameOfTodo | OpenTodo | Login and Inbox rendering with original data. The server advertises no extension contract, its extension endpoint returns 404 and the settings entry is absent. |
-| GameOfTodo | GameOfTodo | Core Inbox, extension discovery, owner activation, Demo page and settings, persisted state after off/on, and settings layout at 390 and 1280 pixels. |
+| GameOfTodo | GameOfTodo | Core Inbox, extension discovery, owner activation, Demo settings, and the GameOfTodo profile and preferences. The test verifies a reward, compensation, persisted settings and disabled page behavior. The profile and settings fit 390 and 1280 pixels in light and dark. |
 
 Run the matrix after `make build` with Playwright available and `OPENTODO_REFERENCE_BIN=/path/to/original/opentodo node scripts/e2e-extensions.mjs`.
 
@@ -40,3 +40,11 @@ Stage 2 preserves the SDK v1 completion classifier, its receipts and the Demo Pl
 The Stage 2 checks cover winning and losing sync writes, duplicate uploads, recurring occurrence completion and reopening, and the pause and resume of retries. The tenant restart test reopens the same disposable database and runs the normal retry job against a real Demo Plugin failure. Backup restoration preserves existing Demo settings, state and completion receipts.
 
 The validation host is Linux. Android ADB reported no device or emulator, and the Android SDK and Java toolchain were unavailable. iOS requires Xcode and an Apple simulator. Native device checks were unavailable for Stage 2.
+
+## Stage 3 extension checks
+
+The progression tests use the same REST, sync, MCP and backup entry points as production. They cover shared tasks, recurring completion and undo, repeated and losing offline ops, concurrent completion, scoped credentials, revoked project access and workspace membership, workspace deletion, versioned rules, and level regression. A test interrupts an event after writing its ledger entry, restarts the registry, and verifies that the callback rollback and later cross-account compensation leave the correct ledger. A restored full backup preserves idempotence and lets the profile read and append when the totals index is absent.
+
+For targeted tests, run `go test ./extensions/... ./internal/extensions/... ./internal/mcp`, `go test ./internal/httpapi -run 'TestGameOfTodo|TestExtensionsHTTP|TestDemoExtensionRecurring'`, and `go test ./internal/backup -run 'TestRestoreArchiveWith(GameOfTodo|Extensions)'` after building the web app. Run the PWA matrix and `cd web && npm run test:contract` for client compatibility.
+
+Stage 3 browser checks ran on Linux. ADB found no Android device or emulator and no Android build toolchain was available. iOS simulator checks require macOS and Xcode. The Go and generated native bridge contracts can still be checked in the Linux repository suite.

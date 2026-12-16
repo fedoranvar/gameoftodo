@@ -54,6 +54,9 @@ func (r *Registry) Register(p Plugin) error {
 	if r.plugins[m.ID] != nil {
 		return fmt.Errorf("duplicate plugin %q", m.ID)
 	}
+	if p.SubjectEvents && !slices.Contains(m.Permissions, SubjectStorage) {
+		return fmt.Errorf("missing permission %s in %s", SubjectStorage, m.ID)
+	}
 	for name, callback := range p.Events {
 		if !knownEvent(name) || callback == nil || !slices.Contains(m.Permissions, name) {
 			return fmt.Errorf("invalid event %q in %s", name, m.ID)

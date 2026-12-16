@@ -42,16 +42,28 @@ CREATE TABLE IF NOT EXISTS gameoftodo_extension_deliveries (
 );
 CREATE INDEX IF NOT EXISTS gameoftodo_extension_stream
     ON gameoftodo_extension_deliveries(plugin,user_id,stream,seq) WHERE delivered=0;
+CREATE INDEX IF NOT EXISTS gameoftodo_extension_subject_stream
+    ON gameoftodo_extension_deliveries(plugin,stream,seq) WHERE delivered=0;
+CREATE TABLE IF NOT EXISTS gameoftodo_extension_subjects (
+    plugin TEXT NOT NULL REFERENCES gameoftodo_extensions(plugin),
+    stream TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (plugin, stream)
+);
+CREATE INDEX IF NOT EXISTS gameoftodo_extension_subject_user ON gameoftodo_extension_subjects(user_id);
 CREATE INDEX IF NOT EXISTS gameoftodo_extension_retry
     ON gameoftodo_extension_deliveries(plugin,next_attempt,seq) WHERE delivered=0;
 `
 
 // Data operates within the current callback's transaction and user namespace.
 type Data struct {
-	tx     *sql.Tx
-	plugin string
-	user   string
-	write  bool
+	tx            *sql.Tx
+	plugin        string
+	user          string
+	write         bool
+	workspaceRead bool
+	subject       string
+	processedAt   int64
 }
 
 func (d Data) Get(ctx context.Context, key string, value any) (bool, error) {

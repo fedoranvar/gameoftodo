@@ -37,10 +37,10 @@ jobs:
           CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/opentodo ./cmd/opentodo
       - name: Extension registry, migrations, REST and MCP contracts
         run: |
-          go test ./internal/extensions/... ./internal/mcp
+          go test ./extensions/... ./internal/extensions/... ./internal/mcp
           go test ./internal/tenant -run 'Test(DemoExtensionRecoversAfterTenantRestart|ExtensionQueueFailureRollsBackCoreWrite|JobListMatchesTheConfiguration)'
-          go test ./internal/httpapi -run 'ExtensionsHTTP|DemoExtensionRecurringAndConcurrentSync|Test(Mcp|ErrorCodesFixture|OpenAPI|EveryRouteDeclaresAPolicy|DemoDenyListMatchesPolicy|EveryRouteIsInTheAPIDoc|V1SurfaceIsAdditive|RoundTripExportImportExport)'
-          go test ./internal/backup -run 'TestRestore(UnencryptedArchive|ArchiveWithExtensions)'
+          go test ./internal/httpapi -run 'ExtensionsHTTP|GameOfTodo|DemoExtensionRecurringAndConcurrentSync|Test(Mcp|ErrorCodesFixture|OpenAPI|EveryRouteDeclaresAPolicy|DemoDenyListMatchesPolicy|EveryRouteIsInTheAPIDoc|V1SurfaceIsAdditive|RoundTripExportImportExport)'
+          go test ./internal/backup -run 'TestRestore(UnencryptedArchive|ArchiveWithExtensions|ArchiveWithGameOfTodo)'
       - name: Upstream sync client contracts
         run: npm run test:contract
         working-directory: web

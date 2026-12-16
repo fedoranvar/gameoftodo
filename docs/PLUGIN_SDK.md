@@ -9,11 +9,13 @@ order: 91
 ---
 # GameOfTodo Plugin SDK
 
-Build extensions as independent Go packages under `internal/extensions/`. The server registers trusted packages at startup in `internal/tenant/services/extensions.go`. The PWA registers corresponding React components in `web/src/extensions/contributions.tsx`.
+Build extensions against the importable Go contract at `github.com/OpenTodoApp/opentodo/extensions/sdk`. The GameOfTodo plugin is under `extensions/gameoftodo`. The host registers trusted packages in `internal/tenant/services/extensions.go` and their React entry points in `web/src/extensions/contributions.tsx`.
 
 ## Manifest and lifecycle
 
 A plugin carries an embedded JSON manifest with a slug ID, name, description, author and three-part version. Contract 1 evaluates the application's and SDK's supported major version, required plugin IDs and declared permissions. Each event subscription requires its event name in the permissions list. Method permissions are `rest.read`, `rest.write`, `mcp.tool`, `mcp.resource` and `mcp.prompt`. IDs and operation names are lowercase slugs. Dependencies initialize before dependents and must be enabled first. Disable dependent extensions before disabling a dependency.
+
+The additive `workspace.read` permission grants directory and captured scope reads in methods. `storage.subject` permits plugins to opt in to subject ordering and account ownership within an event.
 
 Registration precedes initialization and migration. The owner's enabled state survives restarts. On startup the registry calls `Enable` for compatible plugins that were enabled. Owners can invoke `Enable` and `Disable` through the state endpoint. The tenant calls `Shutdown` for initialized plugins in reverse dependency order. A failing disable hook still closes the plugin's entry points. Initialization and callbacks are guarded against Go panics. Plugin handlers must finish promptly and must not perform I/O outside the scoped SDK transaction. Trusted Go code shares the full host process and must be reviewed accordingly.
 
@@ -76,3 +78,23 @@ Register read-only tools, static resources or text prompts as SDK methods. The t
 The existing `/mcp` HTTP layer authenticates callers and validates Origin. A dedicated agent account or workspace-limited token cannot access account-wide extension data. Discovery and dispatch check current lifecycle state. Original tools, prompts and resources continue through their existing handlers. The agent tool registry shared with the in-app assistant remains separate from extension contributions.
 
 For MCP version 2025-11-25, clients that advertise `text/event-stream` during initialization receive list-change capabilities. An authenticated GET to `/mcp` with that Accept type and version header can open a bounded SSE stream. Plugin changes emit the corresponding tools, resources and prompts list-change notifications. Notifications are live hints. Clients reconnect and re-list after interruptions. Older negotiated revisions and JSON-only clients re-list on demand.
+
+### Collaborative subjects and history reads
+
+A plugin declaring `storage.subject` may set `Plugin.SubjectEvents`. The host then serializes that plugin's deliveries for each subject across authors. For supported task events, the host can supply `WorkspaceID` at commit and a `SubjectID` derived from the task or series creation op. The identity survives sharing a project, which changes the scope on existing records and ops. Older rows without the creation op use the scope and logical subject. SDK v1 subscribers that retain default ordering continue to use per-actor streams and existing receipts. Changing a deployed subscriber between ordering modes requires a queue and subject migration.
+
+In a subject callback, `Data.ClaimSubject` can link that subject to the event author. `Data.SubjectOwner` retrieves that linked account's data within the same plugin namespace and callback transaction. A plugin can then reverse the original effect after a different author edits a shared task. User deletion cascades subject claims. `Data.ProcessingTime` reports the attempt time in Unix milliseconds. `Data.Insert` creates a key once and `Data.Records` pages a reserved key prefix in descending order.
+
+Methods with `workspace.read` can read current `Data.Workspaces` and check `Data.ReadableScope` within their transaction. A workspace member may lack access to a shared project inside it. Check both when returning records with source details. The GameOfTodo ledger keeps a signed XP delta, rule and version, account, event and operation identifiers, workspace, task and optional occurrence, observed time, processing time and logical subject. When its totals index is missing, the plugin sums the ledger and resumes appending after the highest key. For a subject index rebuild, read each player’s history in journal order. Their first award gives the rule and amount. Their latest entry gives the workspace and whether the award is outstanding. Each subject can have at most one player with an outstanding award.
+
+## Independent distribution
+
+| Area | SDK v1 today | Minimal next step |
+| --- | --- | --- |
+| Go dependency boundary | The public Go facade can be imported from another module. It aliases host-owned contracts. GameOfTodo imports the facade and Go's standard library. The Demo Plugin predates the facade and uses the internal package. | Pin and publish a versioned SDK module or a supported facade release. Add an external build fixture and a small contract test host so extension tests can run against multiple SDK releases. |
+| Server composition | Trusted plugin code is statically linked and selected by host wiring. A downstream build can import an external Go module and register it. The stock upstream build has no registry. | Generate the built-in registration from a build manifest with pinned Go module versions. Put the generic registry and contracts up for upstream review independently of the plugins. |
+| Client composition | REST and MCP work without a matching web contribution. The optional React page is lazy-loaded from the host build and uses host-owned UI and localization. | Define a versioned web contribution API for routes, theme and localization. Use an independently testable web package with host-supplied primitives and build-time registration. |
+| Data and assets | Migrations run in the SDK namespace with independent schema versions and backups. Go resources can be embedded in the plugin package. Web assets are currently packaged and signed with the PWA. | Publish schema upgrade fixtures and a web compatibility contract. Keep data migration and resource packaging under the plugin owner's release tests. |
+| Compatibility and versions | Manifests carry plugin, SDK and app versions, with major checks and dependency IDs. There is no dependency version solver or per-capability minor negotiation. | Publish a tested host/SDK/plugin version matrix. Add capability or minor requirements only when a plugin needs them. |
+| GitHub Releases | A plugin repository can publish source, versioned manifests and static build inputs. Users need a host binary built with those inputs to run the plugin. | Produce releases with reproducible inputs, a compatibility declaration and checksums. Verify the inputs during a downstream host build. |
+| Extension Manager | The manager discovers compiled plugins and enables or disables them. Persistent data survives disablement. | Define verified installation and upgrade, rollback across migrations, and removal with an explicit data retention decision. Start with building a compatible host artifact. Dynamic loading, a marketplace and a separate runtime remain future work. |
